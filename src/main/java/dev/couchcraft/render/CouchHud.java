@@ -71,7 +71,7 @@ public final class CouchHud {
 			ButtonMap.draw(graphics, minecraft.font, minecraft.gui.screen() != null, context.pad);
 		}
 
-		if (!context.primary && minecraft.gui.screen() != null && context.controller.hasCursor()) {
+		if (context.pad != null && minecraft.gui.screen() != null && context.controller.hasCursor()) {
 			int x = (int)context.controller.cursorGuiX(minecraft.getWindow());
 			int y = (int)context.controller.cursorGuiY(minecraft.getWindow());
 			drawCursor(graphics, x, y, context.color());

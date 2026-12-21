@@ -147,6 +147,8 @@ public final class Couch {
 	/** Development aid: {@code -Dcouchcraft.autoGuests=N} adds N guests once the host has spawned. */
 	private static void handleAutoGuests(final Minecraft minecraft) {
 		if (autoGuestsRemaining > 0 && minecraft.player != null && minecraft.gui.screen() == null && canAddGuest(minecraft)) {
+			// Fabric configuration channels must finish registering before the next login.
+			if (CONTEXTS.stream().anyMatch(c -> !c.primary && c.player() == null)) return;
 			autoGuestsRemaining--;
 			addGuestWithFreeProfile(minecraft, null);
 		}
@@ -291,6 +293,7 @@ public final class Couch {
 				previous.saveFrom(minecraft);
 			}
 
+            IrisViews.select(context.slot);
 			context.loadInto(minecraft);
 			current = context;
 		}
@@ -317,6 +320,7 @@ public final class Couch {
 			Minecraft minecraft = Minecraft.getInstance();
 			if (this.previous != null && current != this.previous) {
 				current.saveFrom(minecraft);
+                IrisViews.select(this.previous.slot);
 				this.previous.loadInto(minecraft);
 				current = this.previous;
 			}
@@ -664,6 +668,7 @@ public final class Couch {
 			context.pad = null;
 		}
 
+        IrisViews.release(context.slot);
 		context.destroy();
 		layoutDirty = true;
 		updateLayout(minecraft);

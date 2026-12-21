@@ -22,10 +22,38 @@ public final class Compositor {
 	private static final Vector4fc DIVIDER = new Vector4f(0.067F, 0.067F, 0.067F, 1.0F);
 	private static @Nullable TextureTarget target;
 
+	private static final int benchPlayers = Integer.getInteger("couchcraft.measurePlayers", 0);
+	private static long first, previous;
+	private static int frames;
+	private static final long[] nanos = new long[24000];
+
+	private static void sample(int count, int width, int height) {
+		if (benchPlayers < 2 || count != benchPlayers || frames < 0) return;
+		long now = System.nanoTime();
+		if (first == 0) first = now;
+		if (now - first < 12_000_000_000L) return;
+		if (previous != 0) nanos[frames++] = now - previous;
+		previous = now;
+		if ((now - first >= 32_000_000_000L && frames > 0) || frames == nanos.length) {
+			java.util.Arrays.sort(nanos, 0, frames);
+			long total = 0, slow = 0;
+			int n = Math.max(1, frames / 100);
+			for (int i = 0; i < frames; i++) {
+				total += nanos[i];
+				if (i >= frames - n) slow += nanos[i];
+			}
+			System.out.printf(java.util.Locale.ROOT,
+				"[Lab] players=%d size=%dx%d frames=%d seconds=%.2f fps=%.2f low1=%.2f%n",
+				count, width, height, frames, total / 1e9, frames * 1e9 / total, n * 1e9 / slow);
+			frames = -1;
+		}
+	}
+
 	private Compositor() {
 	}
 
 	public static void composite(final List<PlayerContext> contexts, final int width, final int height) {
+		sample(contexts.size(), width, height);
 		if (target == null) {
 			target = new TextureTarget("Couchcraft composite", width, height, GpuFormat.RGBA8_UNORM, null);
 		} else if (target.width != width || target.height != height) {
