@@ -58,7 +58,9 @@ public final class CouchHud {
 			graphics.fill(0, 0, graphics.guiWidth(), 1, context.color());
 		}
 
-		drawBadge(graphics, minecraft, context);
+		if (!context.primary || !CompactDebug.draw(graphics, minecraft, CouchConfig.get().compactDebug)) {
+			drawBadge(graphics, minecraft, context);
+		}
 		if (context.primary && minecraft.level != null && CouchConfig.get().showJoinHint && Gamepads.anyUnclaimed()) {
 			if (Couch.canAddGuest(minecraft)) {
 				drawHint(graphics, minecraft, Component.translatableWithFallback("couchcraft.hint.join", "Controller: START to join · BACK to play as P1"));

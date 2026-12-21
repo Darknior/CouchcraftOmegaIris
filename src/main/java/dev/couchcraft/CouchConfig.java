@@ -40,6 +40,7 @@ public final class CouchConfig {
 	public boolean shoulderModifiers = true;
 	/** Holding BACK draws a controller diagram of what each button does. */
 	public boolean showButtonMap = true;
+	public boolean compactDebug = true;
 
 	public static CouchConfig get() {
 		return instance;
