@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/iris/logo.png" width="246" alt="Couchcraft Iris" />
+  <img src="docs/assets/iris/logo.png" width="112" alt="CouchcraftOmegaIris" />
 </p>
 
 <h1 align="center">CouchcraftOmegaIris</h1>
@@ -16,20 +16,37 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Darknior/CouchcraftOmegaIris/releases"><img src="https://img.shields.io/github/downloads/Darknior/CouchcraftOmegaIris/total?style=for-the-badge&label=Downloads&color=FFC400&labelColor=111111" alt="Total downloads" /></a>
-  <a href="https://github.com/Darknior/CouchcraftOmegaIris/stargazers"><img src="https://img.shields.io/github/stars/Darknior/CouchcraftOmegaIris?style=for-the-badge&label=Stars&color=2F5BFF&labelColor=111111" alt="GitHub stars" /></a>
+  <a href="https://github.com/Darknior/CouchcraftOmegaIris/releases"><img src="https://img.shields.io/github/downloads/Darknior/CouchcraftOmegaIris/total?style=for-the-badge&label=Downloads&cacheSeconds=300&color=FFC400&labelColor=111111" alt="Total downloads" /></a>
+  <a href="https://github.com/Darknior/CouchcraftOmegaIris/stargazers"><img src="https://img.shields.io/github/stars/Darknior/CouchcraftOmegaIris?style=for-the-badge&label=Stars&cacheSeconds=300&color=2F5BFF&labelColor=111111" alt="GitHub stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-E5372B?style=for-the-badge&labelColor=111111" alt="MIT license" /></a>
 </p>
 
 <p align="center">
-  <a href="#project-history">What's new</a> · <a href="#download">Download</a> · <a href="#play">Play</a> · <a href="#from-one-player-to-four">Features</a> · <a href="#performance">Performance</a> · <a href="#build-notes">Documentation</a>
+<a href="#project-history">Project history</a> · <a href="#graphics-settings">Graphics settings</a> · <a href="#performance">Performance</a> · <a href="#shadow-experiment">Shadow experiment</a> · <a href="#build-notes">Build notes</a>
 </p>
 
 ![Four players looking across the same lake with Complementary Unbound enabled](docs/assets/iris/four-players.png)
 
-[Project history](#project-history) · [Graphics settings](#graphics-settings) · [Performance](#performance) · [Shadow experiment](#shadow-experiment) · [Build notes](#build-notes)
+**Our goal is smooth four-player split screen with long views and high-quality shaders.** On our 1080p test system, four players walking for two minutes averaged [59.35 FPS](#performance) with Complementary Unbound on High.
 
-Our goal is to keep the highest possible visual quality when the fourth player joins. We are working toward a steady 60 FPS on a single 1080p display while keeping long view distances, lighting, reflections and shadows. The four cameras share a world, but each player can look in a different direction and choose their own field of view.
+> [!NOTE]
+> **One world, one window, up to four local players.** Each player has their own camera, inventory, HUD and saved field of view. You can look across the lake while a friend explores a cave. Both views use the same shader settings.
+
+> [!IMPORTANT]
+> **Use the [matching pair of mods](#download).** We tested Minecraft Java **26.3** on Fabric Loader **0.20.1** with our Iris **1.12.3** build, modified Sodium **0.9.4** and Complementary Unbound **5.10.1**. Remove the original Couchcraft or Omega JAR before installing this fork.
+
+> [!WARNING]
+> **Four cameras still cost more than one.** Frame rates can dip as players join or explore new terrain. If movement stays uneven, lower the render distance or shader preset. We keep shadows separate because [sharing them reduced performance](#shadow-experiment) in our tests.
+
+> [!NOTE]
+> **Built on [Couchcraft](https://github.com/zortos293/Couchcraft) and [Couchcraft Omega](https://github.com/Vasissualiyp/CouchcraftOmega).** Zortos built the local multiplayer foundation. Vasissualiyp added experimental Sodium support. Our fork builds on both projects to bring Iris shaders to each view.
+
+## What's different in CouchcraftOmegaIris
+
+- **Independent shader history.** Iris remembers previous frames for each camera so turning one player's view does not feed that image into another player's effects.
+- **Smoother joins.** New views load nearby terrain first, then expand to the selected distance. Iris prepares the next view when the active players have settled.
+- **Shared work where it helps.** Sodium prioritizes the views with pending chunks. Our optional terrain patch can reuse matching geometry while each camera keeps its own transparency order.
+- **A quieter HUD.** Press F3 once for compact performance stats, twice for full debug information and again to hide it. Full details appear on player one by default.
 
 ## Download
 
@@ -51,7 +68,7 @@ Open a world, press SELECT to assign the first controller and START on each addi
 
 *Player one starts in full screen. The compact counter reports the frame rate of the whole game.*
 
-When another player joins, the new camera gets its own Iris pipeline and frame history. This keeps temporal effects local to each view. Graphics options are shared, while each profile remembers its own FOV. Press **F3** to cycle through the compact counter, the full debug overlay and a clear screen. Full debug information appears on player one by default.
+Each local profile can adjust its field of view without changing the others.
 
 ## Graphics settings
 
