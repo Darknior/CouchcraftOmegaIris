@@ -15,6 +15,7 @@
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"PauseScreenMixin",
+		"ProfileFovMixin",
 		"PacketProcessorMixin",
 		"ScreenshotMixin",
 		"SDLEventHandlerMixin",
