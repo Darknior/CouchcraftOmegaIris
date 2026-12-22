@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
@@ -19,18 +20,27 @@ public abstract class SodiumQueueMixin {
 	@Unique private final ThreadLocal<Integer> couchcraft$index = ThreadLocal.withInitial(couchcraft$next::getAndIncrement);
 	@Unique private volatile boolean couchcraft$stopping;
 
+	@Unique private volatile ViewWork couchcraft$lane = ViewWork.current();
+
+	@Inject(method = "add", at = @At("HEAD"))
+	private void couchcraft$submit(CallbackInfo ci) {
+		ViewWork current = ViewWork.current();
+		if (current != couchcraft$lane) couchcraft$lane = current;
+		current.submitted();
+	}
+
 	// Park spare workers without destroying the renderer, dropping jobs or holding a queue permit.
 	@WrapOperation(method = "waitForNextJob", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/Semaphore;acquire()V"))
 	private void couchcraft$awaitWork(Semaphore jobs, Operation<Void> acquire) throws InterruptedException {
 		int index = couchcraft$index.get();
 		while (true) {
-			if (index >= ViewWork.limit()) {
+			if (index >= couchcraft$lane.limit()) {
 				synchronized (ViewWork.class) {
-					while (!couchcraft$stopping && index >= ViewWork.limit()) ViewWork.class.wait();
+					while (!couchcraft$stopping && index >= couchcraft$lane.limit()) ViewWork.class.wait();
 				}
 			}
 			acquire.call(jobs);
-			if (couchcraft$stopping || index < ViewWork.limit()) return;
+			if (couchcraft$stopping || index < couchcraft$lane.limit()) return;
 			// A player joined while this worker was already asleep inside acquire().
 			jobs.release();
 		}

@@ -20,6 +20,6 @@ public abstract class SodiumBuilderMixin {
 	@ModifyExpressionValue(method = {"getTotalRemainingDuration", "getBusyFraction", "getTotalThreadCount"},
 		at = @At(value = "INVOKE", target = "Ljava/util/List;size()I"), require = 3)
 	private int couchcraft$effectiveWorkers(int count) {
-		return Math.min(count, ViewWork.limit());
+		return Math.min(count, ViewWork.current().limit());
 	}
 }

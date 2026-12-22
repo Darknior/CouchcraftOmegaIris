@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ViewCountMixin {
 	@Inject(method = "updateLayout", at = @At("HEAD"))
 	private static void couchcraft$views(CallbackInfo ci) {
-		ViewWork.players(Couch.contexts().size());
+		ViewWork.sample();
 	}
 }
