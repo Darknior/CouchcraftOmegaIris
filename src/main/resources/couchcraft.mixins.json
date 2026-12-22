@@ -11,6 +11,8 @@
 		"GuiMixin",
 		"InputConstantsMixin",
 		"IntegratedServerMixin",
+		"GuestTrackingMixin",
+		"JoinFrameMixin",
 		"LevelExtractorMixin",
 		"MinecraftMixin",
 		"SodiumBuilderMixin",
