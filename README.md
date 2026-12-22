@@ -1,12 +1,43 @@
-# Couchcraft Omega with Iris
+<p align="center">
+  <img src="docs/assets/iris/logo.png" width="246" alt="Couchcraft Iris" />
+</p>
 
-**Four players, one Minecraft Java client, four independent views with shaders.**
+<h1 align="center">Couchcraft Iris</h1>
+
+<p align="center"><strong>A fork of <a href="https://github.com/Vasissualiyp/CouchcraftOmega">Couchcraft Omega</a> with Iris shaders for Minecraft Java. One game, one window, up to four players.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/Darknior/CouchcraftOmega/releases/latest">
+    <img src="https://img.shields.io/badge/Download-Mod_jar-FFC400?style=for-the-badge&logo=github&logoColor=white&labelColor=111111" alt="Download the mod" />
+  </a>
+  <img src="https://img.shields.io/badge/Minecraft-26.3-16A05A?style=for-the-badge&labelColor=111111" alt="Minecraft 26.3" />
+  <a href="https://fabricmc.net/use/"><img src="https://img.shields.io/badge/Fabric_Loader-0.19.5+-DBD0B4?style=for-the-badge&labelColor=111111" alt="Fabric Loader 0.19.5 or newer" /></a>
+  <a href="https://github.com/zortos293/Couchcraft"><img src="https://img.shields.io/badge/Based_on-Couchcraft-FFFFFF?style=for-the-badge&logo=github&labelColor=111111" alt="Based on Couchcraft" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Darknior/CouchcraftOmega/releases"><img src="https://img.shields.io/github/downloads/Darknior/CouchcraftOmega/total?style=for-the-badge&label=Downloads&color=FFC400&labelColor=111111" alt="Total downloads" /></a>
+  <a href="https://github.com/Darknior/CouchcraftOmega/stargazers"><img src="https://img.shields.io/github/stars/Darknior/CouchcraftOmega?style=for-the-badge&label=Stars&color=2F5BFF&labelColor=111111" alt="GitHub stars" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-E5372B?style=for-the-badge&labelColor=111111" alt="MIT license" /></a>
+</p>
+
+<p align="center">
+  <a href="#project-history">What's new</a> · <a href="#download">Download</a> · <a href="#play">Play</a> · <a href="#from-one-player-to-four">Features</a> · <a href="#performance">Performance</a> · <a href="#build-notes">Documentation</a>
+</p>
 
 ![Four players looking across the same lake with Complementary Unbound enabled](docs/assets/iris/four-players.png)
 
 [Project history](#project-history) · [Graphics settings](#graphics-settings) · [Performance](#performance) · [Shadow experiment](#shadow-experiment) · [Build notes](#build-notes)
 
 Our goal is to keep the highest possible visual quality when the fourth player joins. We are working toward a steady 60 FPS on a single 1080p display while keeping long view distances, lighting, reflections and shadows. The four cameras share a world, but each player can look in a different direction and choose their own field of view.
+
+## Download
+
+Lab 0.1.0 pairs [Couchcraft Omega 0.2.0+lab.1](https://github.com/Darknior/CouchcraftOmega/releases/tag/lab-v0.1.0) with [Iris 1.12.3+mc26.3.lab.1](https://github.com/Darknior/Iris/releases/tag/lab-v0.1.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/minecraft-lab-batocera/blob/lab-v0.1.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
+
+## Play
+
+Open a world, press SELECT to assign the first controller and START on each additional controller to join. Enable Complementary Unbound 5.10.1 in the Iris shader menu to match the screenshots.
 
 ## Project history
 
