@@ -7,7 +7,7 @@ public final class ViewWork {
 	private static final java.util.List<PlayerContext> PLAYERS = Couch.contexts();
 	private static final boolean TRACE = Boolean.getBoolean("couchcraft.traceJoins");
 	private static final ViewWork[] lanes = {new ViewWork(), new ViewWork(), new ViewWork(), new ViewWork()};
-	private static int capacity, mask;
+	private static int capacity, mask, budget;
 	private static long nextSample;
 	private volatile int limit = Integer.MAX_VALUE;
 	private int jobs, weight, share;
@@ -47,7 +47,12 @@ public final class ViewWork {
 		if (capacity == 0 || (mask == active && now < nextSample)) return;
 		nextSample = now + 220;
 		int count = Integer.bitCount(active);
-		int floor = capacity >= count * 2 ? 2 : 1;
+		// Leave CPU time for simulation and rendering while new terrain is arriving.
+		double frameMs = JoinLoad.frameTime(now);
+		if (count <= 1 || budget == 0 || budget > capacity) budget = capacity;
+		else if (frameMs > 28) budget = Math.max(Math.min(capacity, count + 1), budget - 1);
+		else if (frameMs < 21) budget = Math.min(capacity, budget + 1);
+		int floor = budget >= count * 2 ? 2 : 1;
 		for (int i = 0; i < lanes.length; i++) {
 			ViewWork lane = lanes[i];
 			if ((active & (1 << i)) == 0) {
@@ -62,7 +67,7 @@ public final class ViewWork {
 			lane.backlog = false;
 		}
 		// Weighted fair allocation, with a guaranteed minimum per live queue.
-		for (int n = count * floor; n > 0 && n < capacity; n++) {
+		for (int n = count * floor; n > 0 && n < budget; n++) {
 			ViewWork best = null;
 			for (ViewWork lane : lanes) {
 				if (lane.weight > 0 && (best == null || lane.weight * (best.share + 1) > best.weight * (lane.share + 1))) best = lane;

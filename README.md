@@ -57,7 +57,7 @@
 
 ## Download
 
-Lab 0.1.0 pairs [Couchcraft Omega 0.2.0+lab.1](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.1.0) with [Iris 1.12.3+mc26.3.lab.1](https://github.com/Darknior/Iris/releases/tag/lab-v0.1.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/lab-v0.1.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
+Lab 0.2.0 pairs [Couchcraft Omega 0.2.0+lab.2](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.2.0) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.2.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
 
 ## Play
 
@@ -88,6 +88,66 @@ Each local profile can adjust its field of view without changing the others.
 *Player one opens the Iris shader selector while the other three views remain visible.*
 
 ## Performance
+
+### From the first Iris integration to Lab 0.2.0
+
+**The largest improvement came when players joined.** In the first split-screen build, the fourth-player window averaged 5.86 FPS. The two final OpenGL runs reached 34.83 and 42.69 FPS. The initial build already averaged 53.60 FPS while walking. The final runs measured 53.16 and 58.31 FPS. Neither final run had a frame over 50 ms during the walk.
+
+![Fourth-player joins and four-player walks over eleven development steps](docs/progression/progression.png)
+
+**Reading the results.** These are full-window frame rates. Each run starts a new process on a fresh copy of the same world, with four automated players and separate cameras. We used Batocera v44, OpenGL, VSync off, a 120 FPS cap, 32 chunks for both distances and Complementary Unbound HIGH. The Vulkan check uses the final build. Most steps ran once. We repeated the final and adaptive builds in reverse order. Their ranking reversed, with a difference of just 0.10 FPS between the two-run walking means.
+
+<details open>
+<summary><strong>1 · Joining the world — average FPS</strong></summary>
+
+The host window lasts eight seconds. Each guest window lasts nine seconds and includes profile selection. P1 reflects startup variability.
+
+| Step | P1 | P2 | P3 | P4 |
+| --- | ---: | ---: | ---: | ---: |
+| Iris baseline | 50.95 | 31.92 | 8.7 | 5.86 |
+| Scoped reloads + CPU limits | 34.99 | 40.88 | 36.73 | 25.87 |
+| Progressive terrain | 66.75 | 62.36 | 48.43 | 35.88 |
+| Weighted queues | 54.22 | 44.68 | 29.6 | 28.63 |
+| Guest preparation | 46.95 | 44.62 | 31.37 | 29.16 |
+| Shared meshes | 64.11 | 54.23 | 37.94 | 33.43 |
+| Faster cache checks | 67.22 | 53.42 | 39.96 | 36.16 |
+| Adaptive CPU budget | 70.95 | 58.67 | 47.68 | 43.27 |
+| Staged shader setup | 41.24 | 52.8 | 40.61 | 35.38 |
+| Shared textures | 29.85 | 51.43 | 41.55 | 34.28 |
+| Binding reuse | 52.61 | 56.64 | 42.04 | 34.83 |
+| Vulkan check | 27.82 | 45.23 | 40.33 | 37.73 |
+| Final repeat | 67.84 | 60.31 | 48.81 | 42.69 |
+| Adaptive repeat | 51.75 | 53.84 | 42.25 | 35.52 |
+
+</details>
+
+<details open>
+<summary><strong>2 · Four-player movement — 60 seconds per run</strong></summary>
+
+Each player walked about 245–255 metres on dry ground. P99 is the time within which 99% of frames completed. Lower times indicate smoother movement.
+
+| Step | Mean FPS | Last 30 s | P99 ms | Worst ms | Frames >50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Iris baseline | 53.6 | 56.61 | 32.31 | 52.47 | 4 |
+| Scoped reloads + CPU limits | 52.13 | 55.53 | 39.37 | 54.18 | 1 |
+| Progressive terrain | 54.23 | 56.92 | 32.01 | 40.01 | 0 |
+| Weighted queues | 53.16 | 57.93 | 42.56 | 57.77 | 11 |
+| Guest preparation | 53.16 | 56.68 | 34.59 | 50.0 | 1 |
+| Shared meshes | 56.23 | 58.54 | 29.63 | 48.77 | 0 |
+| Faster cache checks | 56.48 | 59.17 | 30.39 | 39.58 | 0 |
+| Adaptive CPU budget | 56.88 | 59.16 | 30.27 | 47.87 | 0 |
+| Staged shader setup | 52.47 | 56.91 | 33.7 | 45.48 | 0 |
+| Shared textures | 53.63 | 58.57 | 31.97 | 45.12 | 0 |
+| Binding reuse | 53.16 | 57.54 | 32.75 | 43.21 | 0 |
+| Vulkan check | 51.66 | 56.21 | 35.03 | 47.14 | 0 |
+| Final repeat | 58.31 | 61.21 | 30.55 | 47.39 | 0 |
+| Adaptive repeat | 54.39 | 58.39 | 30.74 | 43.81 | 0 |
+
+</details>
+
+[Methods, commits, limitations and CSVs](docs/progression/README.md) · [Iris resource tests](https://github.com/Darknior/Iris/tree/lab-v0.2.0/docs/multiview)
+
+### Earlier Vulkan test with VSync
 
 We tested Minecraft Java 26.3 on Batocera with a Radeon RX 9070 XT, Vulkan, Sodium 0.9.4, Iris 1.12.3 and [Complementary Unbound](https://www.complementary.dev/shaders/) 5.10.1 on the **HIGH** preset. The TV ran at 1920 × 1080 and 60 Hz with VSync enabled.
 

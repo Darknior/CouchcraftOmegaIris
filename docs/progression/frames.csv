@@ -1,0 +1,85 @@
+stage,label,phase,frames,seconds,fps,p95_ms,p99_ms,max_ms,over50
+s01,Iris baseline,P1,408,8.008,50.95,50.02,139.11,356.5,21
+s01,Iris baseline,P2,289,9.055,31.92,142.48,246.5,367.55,47
+s01,Iris baseline,P3,79,9.076,8.7,373.85,490.17,490.17,50
+s01,Iris baseline,P4,53,9.04,5.86,548.07,612.81,612.81,52
+s01,Iris baseline,walk,3217,60.014,53.6,25.45,32.31,52.47,4
+s01,Iris baseline,settled,1700,30.032,56.61,23.08,29.88,37.77,0
+s02,Scoped reloads + CPU limits,P1,280,8.003,34.99,87.68,193.12,384.74,36
+s02,Scoped reloads + CPU limits,P2,368,9.001,40.88,67.97,100.03,276.25,73
+s02,Scoped reloads + CPU limits,P3,331,9.011,36.73,60.96,79.31,326.89,40
+s02,Scoped reloads + CPU limits,P4,233,9.007,25.87,66.75,107.42,246.42,33
+s02,Scoped reloads + CPU limits,walk,3128,60.006,52.13,28.14,39.37,54.18,1
+s02,Scoped reloads + CPU limits,settled,1667,30.022,55.53,25.69,29.77,33.43,0
+s03,Progressive terrain,P1,534,8.001,66.75,30.19,98.17,350.19,13
+s03,Progressive terrain,P2,562,9.012,62.36,33.7,48.6,106.36,5
+s03,Progressive terrain,P3,436,9.003,48.43,41.32,52.5,88.48,8
+s03,Progressive terrain,P4,323,9.002,35.88,41.48,58.4,90.69,7
+s03,Progressive terrain,walk,3255,60.023,54.23,26.21,32.01,40.01,0
+s03,Progressive terrain,settled,1709,30.024,56.92,23.16,27.27,40.01,0
+s04,Weighted queues,P1,434,8.005,54.22,49.41,153.94,419.19,21
+s04,Weighted queues,P2,403,9.02,44.68,53.88,65.02,122.74,34
+s04,Weighted queues,P3,267,9.019,29.6,55.16,66.49,105.89,35
+s04,Weighted queues,P4,258,9.011,28.63,49.6,79.18,100.23,11
+s04,Weighted queues,walk,3190,60.012,53.16,27.34,42.56,57.77,11
+s04,Weighted queues,settled,1739,30.017,57.93,22.93,27.55,34.09,0
+s05,Guest preparation,P1,376,8.009,46.95,72.0,149.46,398.63,21
+s05,Guest preparation,P2,402,9.01,44.62,54.9,62.37,141.17,49
+s05,Guest preparation,P3,283,9.021,31.37,55.07,63.27,110.73,31
+s05,Guest preparation,P4,263,9.02,29.16,48.91,67.21,123.66,12
+s05,Guest preparation,walk,3190,60.004,53.16,26.76,34.59,50.0,1
+s05,Guest preparation,settled,1701,30.013,56.68,23.5,27.6,35.59,0
+s06,Shared meshes,P1,513,8.002,64.11,35.71,111.82,392.33,17
+s06,Shared meshes,P2,489,9.017,54.23,42.49,60.36,161.35,7
+s06,Shared meshes,P3,342,9.013,37.94,44.81,66.39,95.82,7
+s06,Shared meshes,P4,302,9.035,33.43,49.49,61.76,85.44,14
+s06,Shared meshes,walk,3374,60.002,56.23,24.13,29.63,48.77,0
+s06,Shared meshes,settled,1757,30.012,58.54,22.74,28.44,35.7,0
+s07,Faster cache checks,P1,538,8.004,67.22,31.56,122.95,405.09,14
+s07,Faster cache checks,P2,481,9.003,53.42,42.45,62.42,88.43,10
+s07,Faster cache checks,P3,360,9.009,39.96,42.6,64.83,96.85,8
+s07,Faster cache checks,P4,326,9.017,36.16,40.67,55.59,109.54,5
+s07,Faster cache checks,walk,3389,60.004,56.48,23.63,30.39,39.58,0
+s07,Faster cache checks,settled,1776,30.014,59.17,21.39,27.83,33.8,0
+s08,Adaptive CPU budget,P1,568,8.006,70.95,24.39,107.47,406.01,17
+s08,Adaptive CPU budget,P2,528,9.0,58.67,34.23,48.67,68.32,5
+s08,Adaptive CPU budget,P3,430,9.019,47.68,32.77,56.27,90.55,6
+s08,Adaptive CPU budget,P4,390,9.012,43.27,33.22,48.09,105.0,3
+s08,Adaptive CPU budget,walk,3413,60.003,56.88,24.37,30.27,47.87,0
+s08,Adaptive CPU budget,settled,1775,30.003,59.16,22.1,28.63,41.0,0
+s09,Staged shader setup,P1,330,8.002,41.24,96.1,199.34,374.71,27
+s09,Staged shader setup,P2,476,9.015,52.8,37.19,59.97,124.22,10
+s09,Staged shader setup,P3,366,9.013,40.61,43.01,54.98,129.7,8
+s09,Staged shader setup,P4,319,9.017,35.38,42.21,54.65,94.12,6
+s09,Staged shader setup,walk,3149,60.016,52.47,27.94,33.7,45.48,0
+s09,Staged shader setup,settled,1709,30.028,56.91,24.0,28.63,35.5,0
+pool,Shared textures,P1,239,8.006,29.85,117.84,232.56,362.18,39
+pool,Shared textures,P2,463,9.002,51.43,39.59,59.45,111.93,12
+pool,Shared textures,P3,374,9.001,41.55,38.63,59.3,104.77,10
+pool,Shared textures,P4,309,9.013,34.28,44.08,58.43,114.17,7
+pool,Shared textures,walk,3218,60.001,53.63,27.15,31.97,45.12,0
+pool,Shared textures,settled,1758,30.016,58.57,22.54,25.87,36.18,0
+s10,Binding reuse,P1,421,8.002,52.61,39.5,132.43,370.84,19
+s10,Binding reuse,P2,510,9.004,56.64,38.22,55.54,118.78,11
+s10,Binding reuse,P3,379,9.015,42.04,38.98,55.75,118.49,6
+s10,Binding reuse,P4,314,9.014,34.83,38.63,63.44,118.83,6
+s10,Binding reuse,walk,3190,60.007,53.16,27.61,32.75,43.21,0
+s10,Binding reuse,settled,1727,30.012,57.54,24.11,29.33,35.36,0
+vk,Vulkan check,P1,223,8.015,27.82,109.35,228.04,760.43,34
+vk,Vulkan check,P2,408,9.021,45.23,36.64,59.16,170.37,11
+vk,Vulkan check,P3,363,9.002,40.33,40.05,54.21,154.59,7
+vk,Vulkan check,P4,340,9.013,37.73,37.13,56.79,130.15,6
+vk,Vulkan check,walk,3100,60.008,51.66,30.18,35.03,47.14,0
+vk,Vulkan check,settled,1687,30.013,56.21,26.15,32.28,41.41,0
+r10,Final repeat,P1,543,8.004,67.84,27.97,77.17,329.68,13
+r10,Final repeat,P2,543,9.003,60.31,32.55,54.73,134.93,6
+r10,Final repeat,P3,440,9.014,48.81,34.56,55.79,86.03,5
+r10,Final repeat,P4,385,9.018,42.69,35.56,50.23,83.8,4
+r10,Final repeat,walk,3499,60.003,58.31,24.04,30.55,47.39,0
+r10,Final repeat,settled,1837,30.013,61.21,21.45,25.24,32.26,0
+r08,Adaptive repeat,P1,414,8.0,51.75,48.1,140.56,378.02,20
+r08,Adaptive repeat,P2,485,9.008,53.84,38.17,51.03,155.56,5
+r08,Adaptive repeat,P3,381,9.019,42.25,41.07,55.06,132.97,10
+r08,Adaptive repeat,P4,320,9.009,35.52,42.05,65.36,95.03,7
+r08,Adaptive repeat,walk,3264,60.009,54.39,25.88,30.74,43.81,0
+r08,Adaptive repeat,settled,1753,30.021,58.39,22.33,27.01,36.34,0
