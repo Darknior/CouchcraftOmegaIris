@@ -12,8 +12,7 @@ public final class IrisRebuild {
 	/** Shader initialization for another view of the same dimension does not invalidate its neighbours. */
 	public static void rebuild(Runnable action) {
 		boolean local = Couch.isGuestActive() && Couch.primary().player() != null
-			&& Couch.current().player() != null
-			&& Couch.primary().player().level().dimension().equals(Couch.current().player().level().dimension());
+			&& (Couch.current().player() == null || Couch.primary().player().level().dimension().equals(Couch.current().player().level().dimension()));
 		if (local) localDepth++;
 		try {
 			action.run();

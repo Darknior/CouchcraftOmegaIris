@@ -28,6 +28,7 @@ public abstract class GuestTrackingMixin {
 		long now = System.nanoTime() / 1_000_000L;
 		JoinDistance join = couchcraft$joins.computeIfAbsent(player.connection, key -> new JoinDistance(requested, now));
 		int radius = join.update(requested, now, JoinLoad.frameTime(now), player.level().getServer().getCurrentSmoothedTickTime());
+		if (radius == requested) JoinLoad.delivered(player.getUUID(), now);
 		if (couchcraft$trace
 			&& (!(player.getChunkTrackingView() instanceof ChunkTrackingView.Positioned view) || view.viewDistance() != radius)) {
 			LogUtils.getLogger().info("[Couchcraft] tracking entity={} radius={}/{}", player.getId(), radius, requested);

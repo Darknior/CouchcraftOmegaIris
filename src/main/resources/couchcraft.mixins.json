@@ -15,6 +15,7 @@
 		"InputConstantsMixin",
 		"IntegratedServerMixin",
 		"GuestTrackingMixin",
+		"GuestPreparationMixin",
 		"JoinFrameMixin",
 		"LevelExtractorMixin",
 		"IrisViewReloadMixin",
