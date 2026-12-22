@@ -41,6 +41,7 @@ public final class CouchConfig {
 	/** Holding BACK draws a controller diagram of what each button does. */
 	public boolean showButtonMap = true;
 	public boolean compactDebug = true;
+	public boolean debugPerPlayer = false;
 
 	public static CouchConfig get() {
 		return instance;

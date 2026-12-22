@@ -274,6 +274,10 @@ public final class CouchScreen extends OptionsSubScreen {
 			CycleButton.onOffBuilder(config.showButtonMap).create(text("couchcraft.screen.button_map", "Button map (hold BACK)"), (button, value) -> config.showButtonMap = value),
 			CycleButton.onOffBuilder(config.compactDebug).create(text("couchcraft.screen.compact_debug", "Compact F3"), (button, value) -> config.compactDebug = value)
 		);
+		this.list.addSmall(
+			CycleButton.onOffBuilder(config.debugPerPlayer).create(text("couchcraft.screen.debug_per_player", "Per-player debug"), (button, value) -> config.debugPerPlayer = value),
+			null
+		);
 	}
 
 	// ---------------------------------------------------------------- lifecycle

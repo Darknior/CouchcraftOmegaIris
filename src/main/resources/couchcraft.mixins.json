@@ -9,6 +9,8 @@
 		"ClientPacketListenerMixin",
 		"GlCommandEncoderMixin",
 		"GuiMixin",
+		"DebugScreenOverlayMixin",
+		"DebugCrosshairMixin",
 		"KeyboardHandlerMixin",
 		"InputConstantsMixin",
 		"IntegratedServerMixin",
