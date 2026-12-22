@@ -4,12 +4,14 @@ import com.mojang.logging.LogUtils;
 
 /** The render thread samples submissions. Workers only read their lane's published limit. */
 public final class ViewWork {
+	private static final java.util.List<PlayerContext> PLAYERS = Couch.contexts();
 	private static final boolean TRACE = Boolean.getBoolean("couchcraft.traceJoins");
 	private static final ViewWork[] lanes = {new ViewWork(), new ViewWork(), new ViewWork(), new ViewWork()};
 	private static int capacity, mask;
 	private static long nextSample;
 	private volatile int limit = Integer.MAX_VALUE;
 	private int jobs, weight, share;
+	private boolean backlog;
 	private long lastBusy;
 
 	private ViewWork() {}
@@ -30,32 +32,37 @@ public final class ViewWork {
 		jobs++;
 	}
 
+	public void backlog(long queuedNanos) {
+		if (queuedNanos >= 2_000_000L) backlog = true;
+	}
+
 	public int limit() {
 		return limit;
 	}
 
 	public static void sample() {
 		int active = 0;
-		var players = Couch.contexts();
-		for (int i = 0; i < players.size(); i++) active |= 1 << players.get(i).slot;
+		for (int i = 0; i < PLAYERS.size(); i++) active |= 1 << PLAYERS.get(i).slot;
 		long now = System.nanoTime() / 1_000_000L;
 		if (capacity == 0 || (mask == active && now < nextSample)) return;
-		nextSample = now + 150;
+		nextSample = now + 220;
 		int count = Integer.bitCount(active);
+		int floor = capacity >= count * 2 ? 2 : 1;
 		for (int i = 0; i < lanes.length; i++) {
 			ViewWork lane = lanes[i];
 			if ((active & (1 << i)) == 0) {
 				lane.share = lane.weight = 0;
 				lane.lastBusy = 0;
 			} else {
-				if (lane.jobs >= 12) lane.lastBusy = now;
-				lane.weight = lane.jobs >= 48 ? 8 : lane.jobs >= 12 ? 4 : lane.jobs >= 3 ? 2 : 1;
-				lane.share = 1;
+				if (lane.backlog || lane.jobs >= 12) lane.lastBusy = now;
+				lane.weight = lane.backlog || lane.jobs >= 48 ? 8 : lane.jobs >= 12 ? 4 : lane.jobs >= 3 ? 2 : 1;
+				lane.share = floor;
 			}
 			lane.jobs = 0;
+			lane.backlog = false;
 		}
-		// Weighted fair allocation, with one guaranteed worker per live queue.
-		for (int n = count; n > 0 && n < capacity; n++) {
+		// Weighted fair allocation, with a guaranteed minimum per live queue.
+		for (int n = count * floor; n > 0 && n < capacity; n++) {
 			ViewWork best = null;
 			for (ViewWork lane : lanes) {
 				if (lane.weight > 0 && (best == null || lane.weight * (best.share + 1) > best.weight * (lane.share + 1))) best = lane;
@@ -78,10 +85,15 @@ public final class ViewWork {
 		}
 	}
 
+	public static boolean settled(int slot, long now) {
+		ViewWork lane = lanes[slot];
+		return !lane.backlog && lane.jobs < 12 && now - lane.lastBusy >= 660;
+	}
+
 	public static long upload(long estimate, boolean time) {
 		if (capacity == 0 || Integer.bitCount(mask) < 2 || estimate <= 0) return estimate;
 		int workers = current().limit;
-		long budget = time ? Math.min(estimate, 7_000_000L) : estimate;
+		long budget = time ? Math.min(estimate, 8_000_000L) : estimate;
 		return Math.min(estimate, Math.max(time ? 1_000_000L : 262_144L, budget / capacity * workers));
 	}
 }

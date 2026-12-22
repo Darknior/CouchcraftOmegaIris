@@ -16,6 +16,13 @@ public abstract class SodiumBuilderMixin {
 		return value;
 	}
 
+	@ModifyExpressionValue(method = "getTotalRemainingDuration",
+		at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/executor/ChunkJobQueue;getJobDurationSum()J"))
+	private long couchcraft$backlog(long nanos) {
+		ViewWork.current().backlog(nanos);
+		return nanos;
+	}
+
 	// Sodium budgets the amount of work submitted each frame using the worker count.
 	@ModifyExpressionValue(method = {"getTotalRemainingDuration", "getBusyFraction", "getTotalThreadCount"},
 		at = @At(value = "INVOKE", target = "Ljava/util/List;size()I"), require = 3)
