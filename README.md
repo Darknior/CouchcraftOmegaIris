@@ -48,6 +48,13 @@
 - **Shared work where it helps.** Sodium prioritizes the views with pending chunks. Our optional terrain patch can reuse matching geometry while each camera keeps its own transparency order.
 - **A quieter HUD.** Press F3 once for compact performance stats, twice for full debug information and again to hide it. Full details appear on player one by default.
 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=0QxKSjfyBRs">
+    <img src="https://i.ytimg.com/vi/0QxKSjfyBRs/hqdefault.jpg" width="480" alt="Watch The subjectively perfect shader pack by EminGT on YouTube" />
+  </a><br />
+  <a href="https://www.youtube.com/watch?v=0QxKSjfyBRs"><strong>▶ The subjectively perfect shader pack</strong></a> · EminGT on YouTube
+</p>
+
 ## Download
 
 Lab 0.1.0 pairs [Couchcraft Omega 0.2.0+lab.1](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.1.0) with [Iris 1.12.3+mc26.3.lab.1](https://github.com/Darknior/Iris/releases/tag/lab-v0.1.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/lab-v0.1.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
