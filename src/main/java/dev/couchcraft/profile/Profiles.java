@@ -152,6 +152,8 @@ public final class Profiles {
 
 	/** Remembers that {@code profile} just started playing, with {@code deviceKey} if it's on a controller. */
 	public static void markPlayed(final Profile profile, final @Nullable String deviceKey) {
+		// Pin the initial field of view before the host can change it independently.
+		if (profile.fov == null) profile.fov = Minecraft.getInstance().options.fov().get();
 		profile.lastPlayed = System.currentTimeMillis();
 		if (deviceKey != null) {
 			for (Profile other : PROFILES) {
@@ -197,6 +199,11 @@ public final class Profiles {
 					Profile profile = new Profile(UUID.fromString(json.get("id").getAsString()), json.get("name").getAsString());
 					profile.lastDevice = json.has("lastDevice") ? json.get("lastDevice").getAsString() : null;
 					profile.lastPlayed = json.has("lastPlayed") ? json.get("lastPlayed").getAsLong() : 0L;
+					JsonElement fov = json.get("fov");
+					if (fov != null && fov.isJsonPrimitive() && fov.getAsJsonPrimitive().isNumber()) {
+						double degrees = fov.getAsDouble();
+						if (degrees >= 30 && degrees <= 110 && degrees == Math.rint(degrees)) profile.fov = (int)degrees;
+					}
 					PROFILES.add(profile);
 				}
 
@@ -223,6 +230,11 @@ public final class Profiles {
 		save();
 	}
 
+	static void updateFov(Profile profile, int value) {
+		profile.fov = value;
+		save();
+	}
+
 	private static void save() {
 		JsonArray array = new JsonArray();
 		for (Profile profile : PROFILES) {
@@ -234,6 +246,7 @@ public final class Profiles {
 			}
 
 			json.addProperty("lastPlayed", profile.lastPlayed);
+			if (profile.fov != null) json.addProperty("fov", profile.fov);
 			array.add(json);
 		}
 
