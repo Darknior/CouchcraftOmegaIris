@@ -3,6 +3,7 @@ package dev.couchcraft.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.IrisRebuild;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -39,7 +40,7 @@ public abstract class LevelExtractorMixin {
 
 	@Inject(method = "allChanged", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$everyone(final CallbackInfo ci) {
-		if (couchcraft$local || couchcraft$broadcasting || !Couch.isSplit()) {
+		if (IrisRebuild.localRebuild() || couchcraft$local || couchcraft$broadcasting || !Couch.isSplit()) {
 			return;
 		}
 

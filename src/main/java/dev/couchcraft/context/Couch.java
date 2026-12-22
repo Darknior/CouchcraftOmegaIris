@@ -291,6 +291,7 @@ public final class Couch {
 				previous.saveFrom(minecraft);
 			}
 
+            IrisViews.select(context.slot);
 			context.loadInto(minecraft);
 			current = context;
 		}
@@ -317,6 +318,7 @@ public final class Couch {
 			Minecraft minecraft = Minecraft.getInstance();
 			if (this.previous != null && current != this.previous) {
 				current.saveFrom(minecraft);
+                IrisViews.select(this.previous.slot);
 				this.previous.loadInto(minecraft);
 				current = this.previous;
 			}
@@ -664,6 +666,7 @@ public final class Couch {
 			context.pad = null;
 		}
 
+        IrisViews.release(context.slot);
 		context.destroy();
 		layoutDirty = true;
 		updateLayout(minecraft);

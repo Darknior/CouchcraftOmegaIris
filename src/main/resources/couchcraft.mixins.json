@@ -12,6 +12,7 @@
 		"InputConstantsMixin",
 		"IntegratedServerMixin",
 		"LevelExtractorMixin",
+		"IrisViewReloadMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"PauseScreenMixin",
