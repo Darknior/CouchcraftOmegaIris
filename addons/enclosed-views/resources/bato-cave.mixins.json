@@ -1,0 +1,1 @@
+{"required":true,"package":"lab.probe","client":["ShadowMixin","BlocksMixin","UniformMixin"],"injectors":{"defaultRequire":1}}

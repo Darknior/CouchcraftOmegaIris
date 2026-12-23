@@ -189,6 +189,14 @@ We tested Minecraft Java 26.3 on Batocera with a Radeon RX 9070 XT, Vulkan, Sodi
 
 Each build ran once for 121 seconds on the same four dry routes. With mesh reuse, the lowest one-second FPS samples during the three joins went from 30, 27 and 27 to 38, 29 and 32. The longest frame during movement increased. More runs are needed to establish a repeatable gain. [Browse the measurements and charts](https://github.com/Darknior/Bato-Minecraft/tree/codex/shared-terrain/docs/benchmarks).
 
+## Enclosed views
+
+[Enclosed views 0.1.0](addons/enclosed-views/README.md) passed a local play test. Each camera keeps normal lighting until the detector confirms an enclosed space. Players above ground keep independent shadows. The optional module is separate from the core JAR.
+
+![Four-player indoor tests with the optimized path enabled and disabled](docs/uncapped/indoor.png)
+
+The automated indoor walk measured 79.1 → 186.2 FPS under OpenGL and 92.6 → 235.3 FPS under native Vulkan. In the open pool the detector skipped no shadow passes. [Scene data and limits](docs/uncapped/targeted.md).
+
 ## Shadow experiment
 
 **Independent shadows remain enabled.** We tried sharing one solid terrain shadow map among nearby players, then rendering up to four as they separated. Each view still rendered foliage, translucent surfaces, creatures and players separately.

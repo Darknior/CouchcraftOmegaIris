@@ -48,11 +48,14 @@ def graph(filename,title,subtitle,labels,values,footer):
 mt=graph('inventories','Inventories and dialogs  /  Four players','Full-window FPS   •   10 seconds per phase   •   Blue-grey bars show the control',
          ['One inventory','Two inventories','Three inventories','P1 dialog only','All closed'],menu,
          'Lab.2 versus lab.3. Only menu backgrounds use the reduced cadence. The interface stays responsive to input.')
-ct=graph('indoor','Enclosed views  /  Experimental shader changes','Four players   •   Mean FPS of two samples per condition   •   Blue-grey bars show the control',
+ct=graph('indoor','Enclosed views  /  Four-player tests','Four players   •   Mean FPS of two samples per condition   •   Blue-grey bars show the control',
          ['Indoor walk','Ore','Tunnel transitions','Roof opening','Underwater','Open pool','Two enclosed views'],cave,
-         'Same experimental shader with the feature disabled and enabled. These changes are outside the release candidate.')
+         'Instrumented runs with the feature off and on. The playable add-on was validated separately.')
 header='| Scene | OpenGL FPS | Vulkan FPS |\n|---|---:|---:|\n'
-(root/'targeted.md').write_text('''# Targeted four-camera tests
+target = root / 'targeted.md'
+marker = '## CPU, shadow maps and visibility'
+tail = target.read_text().partition(marker)[2] if target.exists() else ''
+target.write_text('''# Targeted four-camera tests
 
 [Back to the 24-run progression](README.md). Each arrow reads control → test. Keep these workloads separate from the outdoor minute.
 
@@ -64,7 +67,7 @@ header='| Scene | OpenGL FPS | Vulkan FPS |\n|---|---:|---:|\n'
 
 [Per-view render counts and simulation ticks](menus.csv). Each ten-second phase ran once per configuration. Inventory screens opened for P4, P3 and P2. In both renderers, every world drew on the first frame after closing. A simulated hit restored P3 rendering for all six observed frames. The higher client rate includes reduced background work while the menu stays open. It does not describe four active players walking.
 
-## Underground prototype
+## Enclosed views · validated add-on
 
 ![Underground tests](indoor.png)
 
@@ -72,5 +75,9 @@ header='| Scene | OpenGL FPS | Vulkan FPS |\n|---|---:|---:|\n'
 
 [56 individual samples](caves.csv). A control surrounded each pair of experimental runs. Windows lasted 7, 5, 15, 7, 7, 6 and 6 seconds per scene after one second of settling. The mode bundles enclosure detection, filtering of solar and atmospheric effects and suppression of the shadow pass. Both builds used the same instrumented shader. The open pool skipped zero passes and the split test detected two enclosed views. Lighting and caches can change over a run. These figures cannot validate pixel accuracy. The client logged an unresolved BIOME_ICE_CAVES uniform even in regular outdoor controls. Ice cave rendering remains unverified.
 
-Recreate both figures with `python3 scenes.py`. The prototype, automated world edits and shader sources are excluded from the release.
+Recreate both figures with `python3 scenes.py`. The [playable add-on](../../addons/enclosed-views/README.md) passed a separate manual test under Vulkan via XWayland. Automated world edits and the shader archive are excluded.
 ''')
+
+if tail:
+    with target.open('a') as out:
+        out.write('\n' + marker + tail)

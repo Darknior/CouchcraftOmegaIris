@@ -16,7 +16,7 @@
 
 [Per-view render counts and simulation ticks](menus.csv). Each ten-second phase ran once per configuration. Inventory screens opened for P4, P3 and P2. In both renderers, every world drew on the first frame after closing. A simulated hit restored P3 rendering for all six observed frames. The higher client rate includes reduced background work while the menu stays open. It does not describe four active players walking.
 
-## Underground prototype
+## Enclosed views · validated add-on
 
 ![Underground tests](indoor.png)
 
@@ -32,7 +32,7 @@
 
 [56 individual samples](caves.csv). A control surrounded each pair of experimental runs. Windows lasted 7, 5, 15, 7, 7, 6 and 6 seconds per scene after one second of settling. The mode bundles enclosure detection, filtering of solar and atmospheric effects and suppression of the shadow pass. Both builds used the same instrumented shader. The open pool skipped zero passes and the split test detected two enclosed views. Lighting and caches can change over a run. These figures cannot validate pixel accuracy. The client logged an unresolved BIOME_ICE_CAVES uniform even in regular outdoor controls. Ice cave rendering remains unverified.
 
-Recreate both figures with `python3 scenes.py`. The prototype, automated world edits and shader sources are excluded from the release.
+Recreate both figures with `python3 scenes.py`. The [playable add-on](../../addons/enclosed-views/README.md) passed a separate manual test under Vulkan via XWayland. Automated world edits and the shader archive are excluded.
 
 ## CPU, shadow maps and visibility
 
@@ -46,4 +46,4 @@ Recreate both figures with `python3 scenes.py`. The prototype, automated world e
 
 The archived shadow experiment uses stage 6 with either the original Iris build or the terrain-shadows build. Players start together and separate at six-second intervals. The table covers the complete 25 seconds. The numbered groups in the CSV refer to intended route phases. Actual group membership can fluctuate. This test is independent of enclosed-camera suppression.
 
-EntityCulling used a separate 60-second route on the candidate per configuration and backend. Both backends ran the enabled sample before the disabled one. Cache order and scene variation can affect these single samples. No optional mod was installed in the playable build.
+EntityCulling used a separate 60-second route on the candidate per configuration and backend. Both backends ran the enabled sample before the disabled one. Cache order and scene variation can affect these single samples. EntityCulling remains disabled in the playable build.

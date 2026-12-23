@@ -1,5 +1,7 @@
 # Four cameras with the frame limit removed
 
+[Playable enclosed views](../../addons/enclosed-views/README.md) passed manual validation after this benchmark. The following measurements remain the original instrumented results.
+
 **Read every pair as OpenGL / Vulkan.** The client used SDL x11 through XWayland for OpenGL and native SDL Wayland for Vulkan. The figures compare the complete display paths a player can use on this machine. They do not isolate graphics APIs from the window system.
 
 ## Joins

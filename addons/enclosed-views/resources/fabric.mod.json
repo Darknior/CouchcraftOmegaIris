@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"bato_cave_preview","version":"0.1.0","environment":"client","name":"Enclosed views preview","mixins":["bato-cave.mixins.json"],"depends":{"minecraft":"26.3","iris":"*","couchcraft_omega":"*"}}
