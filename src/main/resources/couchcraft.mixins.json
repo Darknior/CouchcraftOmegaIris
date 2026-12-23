@@ -23,6 +23,7 @@
 		"SodiumQueueMixin",
 		"SodiumUploadMixin",
 		"ViewCountMixin",
+		"MenuWorldMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"PauseScreenMixin",

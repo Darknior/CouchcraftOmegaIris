@@ -57,7 +57,7 @@
 
 ## Download
 
-Lab 0.2.0 pairs [Couchcraft Omega 0.2.0+lab.2](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.2.0) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.2.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
+Lab 0.3.0 pairs [Couchcraft Omega 0.2.0+lab.3](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.3.0) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.2.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
 
 ## Play
 
@@ -89,6 +89,13 @@ Each local profile can adjust its field of view without changing the others.
 
 ## Performance
 
+### Menu performance in Lab 0.3.0
+
+When three players opened inventories, the four-view client rendered about 113 FPS instead of 56 in a short OpenGL trial. With menus closed it returned to about 59 FPS on both builds. [Chart, per-camera counts and test limitations](docs/menus/README.md).
+
+> [!IMPORTANT]
+> All 14 archived client logs report SDL x11. The eleven progression steps and two repeat runs used OpenGL. The one Vulkan check used X11 and cannot establish native Wayland performance. Reprocessing the original frame and route logs reproduced both CSV files exactly. Keep the 60-second outdoor route separate from the short indoor display experiment.
+
 ### From the first Iris integration to Lab 0.2.0
 
 **The largest improvement came when players joined.** In the first split-screen build, the fourth-player window averaged 5.86 FPS. The two final OpenGL runs reached 34.83 and 42.69 FPS. The initial build already averaged 53.60 FPS while walking. The final runs measured 53.16 and 58.31 FPS. Neither final run had a frame over 50 ms during the walk.
@@ -115,7 +122,7 @@ The host window lasts eight seconds. Each guest window lasts nine seconds and in
 | Staged shader setup | 41.24 | 52.8 | 40.61 | 35.38 |
 | Shared textures | 29.85 | 51.43 | 41.55 | 34.28 |
 | Binding reuse | 52.61 | 56.64 | 42.04 | 34.83 |
-| Vulkan check | 27.82 | 45.23 | 40.33 | 37.73 |
+| Vulkan · SDL x11 | 27.82 | 45.23 | 40.33 | 37.73 |
 | Final repeat | 67.84 | 60.31 | 48.81 | 42.69 |
 | Adaptive repeat | 51.75 | 53.84 | 42.25 | 35.52 |
 
@@ -139,7 +146,7 @@ Each player walked about 245–255 metres on dry ground. P99 is the time within 
 | Staged shader setup | 52.47 | 56.91 | 33.7 | 45.48 | 0 |
 | Shared textures | 53.63 | 58.57 | 31.97 | 45.12 | 0 |
 | Binding reuse | 53.16 | 57.54 | 32.75 | 43.21 | 0 |
-| Vulkan check | 51.66 | 56.21 | 35.03 | 47.14 | 0 |
+| Vulkan · SDL x11 | 51.66 | 56.21 | 35.03 | 47.14 | 0 |
 | Final repeat | 58.31 | 61.21 | 30.55 | 47.39 | 0 |
 | Adaptive repeat | 54.39 | 58.39 | 30.74 | 43.81 | 0 |
 
@@ -147,7 +154,7 @@ Each player walked about 245–255 metres on dry ground. P99 is the time within 
 
 [Methods, commits, limitations and CSVs](docs/progression/README.md) · [Iris resource tests](https://github.com/Darknior/Iris/tree/lab-v0.2.0/docs/multiview)
 
-### Earlier Vulkan test with VSync
+### Earlier Vulkan test with VSync (60 Hz display target)
 
 We tested Minecraft Java 26.3 on Batocera with a Radeon RX 9070 XT, Vulkan, Sodium 0.9.4, Iris 1.12.3 and [Complementary Unbound](https://www.complementary.dev/shaders/) 5.10.1 on the **HIGH** preset. The TV ran at 1920 × 1080 and 60 Hz with VSync enabled.
 

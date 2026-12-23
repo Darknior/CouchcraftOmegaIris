@@ -7,7 +7,7 @@ public final class ViewWork {
 	private static final java.util.List<PlayerContext> PLAYERS = Couch.contexts();
 	private static final boolean TRACE = Boolean.getBoolean("couchcraft.traceJoins");
 	private static final ViewWork[] lanes = {new ViewWork(), new ViewWork(), new ViewWork(), new ViewWork()};
-	private static int capacity, mask, budget;
+	private static int capacity, mask, menus, budget;
 	private static long nextSample;
 	private volatile int limit = Integer.MAX_VALUE;
 	private int jobs, weight, share;
@@ -40,11 +40,23 @@ public final class ViewWork {
 		return limit;
 	}
 
+	public static boolean inMenu(PlayerContext view) {
+		var player = view.player();
+		return player != null && player.isAlive() && player.hurtTime == 0
+			&& (view.gui.screen() != null || view.gui.overlay() != null);
+	}
+
 	public static void sample() {
-		int active = 0;
-		for (int i = 0; i < PLAYERS.size(); i++) active |= 1 << PLAYERS.get(i).slot;
+		int active = 0, background = 0;
+		for (int i = 0; i < PLAYERS.size(); i++) {
+			PlayerContext view = PLAYERS.get(i);
+			int bit = 1 << view.slot;
+			active |= bit;
+			if (inMenu(view)) background |= bit;
+		}
+		if (background == active) background = 0;
 		long now = System.nanoTime() / 1_000_000L;
-		if (capacity == 0 || (mask == active && now < nextSample)) return;
+		if (capacity == 0 || (mask == active && menus == background && now < nextSample)) return;
 		nextSample = now + 220;
 		int count = Integer.bitCount(active);
 		// Leave CPU time for simulation and rendering while new terrain is arriving.
@@ -52,7 +64,9 @@ public final class ViewWork {
 		if (count <= 1 || budget == 0 || budget > capacity) budget = capacity;
 		else if (frameMs > 28) budget = Math.max(Math.min(capacity, count + 1), budget - 1);
 		else if (frameMs < 21) budget = Math.min(capacity, budget + 1);
-		int floor = budget >= count * 2 ? 2 : 1;
+		int playing = count - Integer.bitCount(background);
+		int floor = budget >= count + playing ? 2 : 1;
+		menus = background;
 		for (int i = 0; i < lanes.length; i++) {
 			ViewWork lane = lanes[i];
 			if ((active & (1 << i)) == 0) {
@@ -61,13 +75,18 @@ public final class ViewWork {
 			} else {
 				if (lane.backlog || lane.jobs >= 12) lane.lastBusy = now;
 				lane.weight = lane.backlog || lane.jobs >= 48 ? 8 : lane.jobs >= 12 ? 4 : lane.jobs >= 3 ? 2 : 1;
-				lane.share = floor;
+				if ((background & (1 << i)) != 0) {
+					lane.weight = 0;
+					lane.share = 1;
+				} else {
+					lane.share = floor;
+				}
 			}
 			lane.jobs = 0;
 			lane.backlog = false;
 		}
 		// Weighted fair allocation, with a guaranteed minimum per live queue.
-		for (int n = count * floor; n > 0 && n < budget; n++) {
+		for (int n = count + playing * (floor - 1); n > 0 && n < budget; n++) {
 			ViewWork best = null;
 			for (ViewWork lane : lanes) {
 				if (lane.weight > 0 && (best == null || lane.weight * (best.share + 1) > best.weight * (lane.share + 1))) best = lane;

@@ -1,5 +1,8 @@
 # Split-screen performance study
 
+> [!IMPORTANT]
+> All 14 archived client logs report SDL x11. The eleven progression steps and two repeat runs used OpenGL. The one Vulkan check used X11 and cannot establish native Wayland performance. Reprocessing the original frame and route logs reproduced both CSV files exactly. Keep the 60-second outdoor route separate from the short indoor display experiment.
+
 All walks used one Java process, 1920 × 1080 on a Radeon RX 9070 XT, Minecraft 26.3, Iris 1.12.3, Sodium 0.9.4 and Complementary Unbound 5.10.1. The game loop sampled frame intervals before rendering. Elapsed time includes pauses. The walk starts nine seconds after choosing four separate dry routes. Each player walks back and forth. This exercises the same terrain repeatedly. Exploring new chunks, switching dimensions and playing for hours may produce different results.
 
 ## Changes in dependency order
