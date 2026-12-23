@@ -89,6 +89,24 @@ Each local profile can adjust its field of view without changing the others.
 
 ## Performance
 
+### Uncapped four-player retest
+
+We replayed eleven historical stages and the Lab 0.3.0 candidate twice each, once on OpenGL through XWayland and once on native Vulkan Wayland. The backend and actual SDL driver were verified in each log. VSync was disabled. The same four routes were used for each one-minute walk.
+
+| Full-window measurement | OpenGL baseline → RC | Vulkan baseline → RC |
+|---|---:|---:|
+| Fourth join, FPS | 4.44 → 33.53 | 6.41 → 43.98 |
+| Walking, FPS | 49.50 → 51.31 | 58.87 → 61.09 |
+| Last 30 seconds, FPS | 55.29 → 57.25 | 63.95 → 64.55 |
+| Walking P99, ms | 39.27 → 36.37 | 35.03 → 29.21 |
+| Frames over 50 ms | 23 → 2 | 14 → 0 |
+
+The clearest improvements were joining and long stalls. The small differences in average walking speed need repeated runs before attributing them to individual changes.
+
+![Uncapped four-view walking results](docs/uncapped/walk.png)
+
+[All 24 runs, charts and methodology](docs/uncapped/README.md) · [Targeted checks](docs/uncapped/targeted.md)
+
 ### Menu performance in Lab 0.3.0
 
 When three players opened inventories, the four-view client rendered about 113 FPS instead of 56 in a short OpenGL trial. With menus closed it returned to about 59 FPS on both builds. [Chart, per-camera counts and test limitations](docs/menus/README.md).

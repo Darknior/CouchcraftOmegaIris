@@ -1,5 +1,7 @@
 # Split-screen performance study
 
+[New uncapped test on both backends](../uncapped/README.md) · This page preserves the original 120 FPS protocol.
+
 > [!IMPORTANT]
 > All 14 archived client logs report SDL x11. The eleven progression steps and two repeat runs used OpenGL. The one Vulkan check used X11 and cannot establish native Wayland performance. Reprocessing the original frame and route logs reproduced both CSV files exactly. Keep the 60-second outdoor route separate from the short indoor display experiment.
 
