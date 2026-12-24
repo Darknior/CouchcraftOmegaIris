@@ -22,12 +22,12 @@
 </p>
 
 <p align="center">
-<a href="#project-history">Project history</a> · <a href="#graphics-settings">Graphics settings</a> · <a href="#performance">Performance</a> · <a href="#shadow-experiment">Shadow experiment</a> · <a href="#build-notes">Build notes</a>
+<a href="#project-history">Project history</a> · <a href="#graphics-settings">Graphics settings</a> · <a href="#performance">Performance</a> · <a href="#shadow-experiment">Shadows</a> · <a href="#menu-backgrounds">Menus</a> · <a href="#enclosed-views">Enclosed views</a> · <a href="#build-notes">Build notes</a>
 </p>
 
 ![Four players looking across the same lake with Complementary Unbound enabled](docs/assets/iris/four-players.png)
 
-**Our goal is smooth four-player split screen with long views and high-quality shaders.** On our 1080p test system, four players walking for two minutes averaged [59.35 FPS](#performance) with Complementary Unbound on High.
+**Our goal is smooth four-player split screen with long views and high-quality shaders.** In a [one-minute outdoor walk](#performance) with four players at 1080p, we measured **51.31 FPS on OpenGL through XWayland** and **61.09 FPS on native Vulkan Wayland**. The biggest change since our first Iris build was how smoothly the game ran when the fourth player joined.
 
 > [!NOTE]
 > **One world, one window, up to four local players.** Each player has their own camera, inventory, HUD and saved field of view. You can look across the lake while a friend explores a cave. Both views use the same shader settings.
@@ -57,7 +57,7 @@
 
 ## Download
 
-Lab 0.3.0 pairs [Couchcraft Omega 0.2.0+lab.3](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.3.0) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.2.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
+Lab 0.3.0 pairs [Couchcraft Omega 0.2.0+lab.3](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.3.0) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.3.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
 
 ## Play
 
@@ -89,11 +89,9 @@ Each local profile can adjust its field of view without changing the others.
 
 ## Performance
 
-### Uncapped four-player retest
+**Joining improved more than walking speed.** During the fourth join, the whole window went from 6.41 to 43.98 FPS on Vulkan. During the walk, the average improved by 2.22 FPS, while the number of frames taking over 50 ms fell from 14 to zero.
 
-We replayed eleven historical stages and the Lab 0.3.0 candidate twice each, once on OpenGL through XWayland and once on native Vulkan Wayland. The backend and actual SDL driver were verified in each log. VSync was disabled. The same four routes were used for each one-minute walk.
-
-| Full-window measurement | OpenGL baseline → RC | Vulkan baseline → RC |
+| Full-window measurement | OpenGL first build → Lab 0.3.0 | Vulkan first build → Lab 0.3.0 |
 |---|---:|---:|
 | Fourth join, FPS | 4.44 → 33.53 | 6.41 → 43.98 |
 | Walking, FPS | 49.50 → 51.31 | 58.87 → 61.09 |
@@ -103,107 +101,138 @@ We replayed eleven historical stages and the Lab 0.3.0 candidate twice each, onc
 
 The clearest improvements were joining and long stalls. The small differences in average walking speed need repeated runs before attributing them to individual changes.
 
-![Uncapped four-view walking results](docs/uncapped/walk.png)
+We replayed **12 stages on each renderer** and ran **18 additional tests**. Each outdoor run started on a fresh copy of the same world. Four players walked separate routes for 60 seconds with all menus closed. The Radeon RX 9070 XT rendered at 1920 × 1080 with Complementary Unbound 5.10.1 HIGH, 32 chunks for both render and simulation, VSync off and no FPS cap.
 
-[All 24 runs, charts and methodology](docs/uncapped/README.md) · [Targeted checks](docs/uncapped/targeted.md)
+> [!NOTE]
+> We checked the renderer and SDL driver in each log. OpenGL used XWayland and Vulkan used native Wayland. We excluded a request for OpenGL that actually ran Vulkan on X11 and repeated it successfully. These results compare the complete display paths. One run per stage and renderer leaves small differences uncertain.
 
-### Menu performance in Lab 0.3.0
+### How the four views evolved
 
-When three players opened inventories, the four-view client rendered about 113 FPS instead of 56 in a short OpenGL trial. With menus closed it returned to about 59 FPS on both builds. [Chart, per-camera counts and test limitations](docs/menus/README.md).
+| Stage | Change | Effect on the game |
+|---|---|---|
+| 1 | Give each Iris camera its own frame history | Turning one camera leaves the other views independent. |
+| 2 | Restrict reloads and limit Sodium workers | Only affected views rebuild their resources. |
+| 3 | Load terrain progressively | Nearby chunks appear first. Each view grows to the configured distance. |
+| 4 | Weight pending terrain jobs | Busy views get more CPU time while each player keeps a share. |
+| 5 | Prepare the next guest | Iris prepares one extra view once the others settle. |
+| 6 | Reuse matching opaque terrain meshes | Nearby players can reuse geometry and still sort transparency separately. |
+| 7 | Stop cache checks at the first mismatch | The game skips further comparisons when terrain differs. |
+| 8 | Adapt the CPU budget to frame time | Terrain workers respond to the current load. |
+| 9 | Prepare shaders in stages | Iris resolves programs before building the guest pipeline on a later frame. |
+| 10 | Share immutable textures and matching samplers | Views on the same device reuse resources that stay identical. |
+| 11 | Reuse graphics bindings | OpenGL precomputes lookups and Vulkan checks descriptor values. |
+| 12 | Reduce background work behind menus | Active players keep moving while others manage their inventories. |
 
-> [!IMPORTANT]
-> All 14 archived client logs report SDL x11. The eleven progression steps and two repeat runs used OpenGL. The one Vulkan check used X11 and cannot establish native Wayland performance. Reprocessing the original frame and route logs reproduced both CSV files exactly. Keep the 60-second outdoor route separate from the short indoor display experiment.
+### Joining the world
 
-### From the first Iris integration to Lab 0.2.0
+![Average full-window FPS during each of four joins across twelve stages on OpenGL and Vulkan](docs/uncapped/joins.png)
 
-**The largest improvement came when players joined.** In the first split-screen build, the fourth-player window averaged 5.86 FPS. The two final OpenGL runs reached 34.83 and 42.69 FPS. The initial build already averaged 53.60 FPS while walking. The final runs measured 53.16 and 58.31 FPS. Neither final run had a frame over 50 ms during the walk.
+<details>
+<summary>All 12 stages · FPS during each join · OpenGL / Vulkan</summary>
 
-![Fourth-player joins and four-player walks over eleven development steps](docs/progression/progression.png)
+Each column measures the whole window during that player's arrival, including profile selection. Stage 12 is the tested Lab 0.3.0 release candidate.
 
-**Reading the results.** These are full-window frame rates. Each run starts a new process on a fresh copy of the same world, with four automated players and separate cameras. We used Batocera v44, OpenGL, VSync off, a 120 FPS cap, 32 chunks for both distances and Complementary Unbound HIGH. The Vulkan check uses the final build. Most steps ran once. We repeated the final and adaptive builds in reverse order. Their ranking reversed, with a difference of just 0.10 FPS between the two-run walking means.
-
-<details open>
-<summary><strong>1 · Joining the world — average FPS</strong></summary>
-
-The host window lasts eight seconds. Each guest window lasts nine seconds and includes profile selection. P1 reflects startup variability.
-
-| Step | P1 | P2 | P3 | P4 |
-| --- | ---: | ---: | ---: | ---: |
-| Iris baseline | 50.95 | 31.92 | 8.7 | 5.86 |
-| Scoped reloads + CPU limits | 34.99 | 40.88 | 36.73 | 25.87 |
-| Progressive terrain | 66.75 | 62.36 | 48.43 | 35.88 |
-| Weighted queues | 54.22 | 44.68 | 29.6 | 28.63 |
-| Guest preparation | 46.95 | 44.62 | 31.37 | 29.16 |
-| Shared meshes | 64.11 | 54.23 | 37.94 | 33.43 |
-| Faster cache checks | 67.22 | 53.42 | 39.96 | 36.16 |
-| Adaptive CPU budget | 70.95 | 58.67 | 47.68 | 43.27 |
-| Staged shader setup | 41.24 | 52.8 | 40.61 | 35.38 |
-| Shared textures | 29.85 | 51.43 | 41.55 | 34.28 |
-| Binding reuse | 52.61 | 56.64 | 42.04 | 34.83 |
-| Vulkan · SDL x11 | 27.82 | 45.23 | 40.33 | 37.73 |
-| Final repeat | 67.84 | 60.31 | 48.81 | 42.69 |
-| Adaptive repeat | 51.75 | 53.84 | 42.25 | 35.52 |
-
-</details>
-
-<details open>
-<summary><strong>2 · Four-player movement — 60 seconds per run</strong></summary>
-
-Each player walked about 245–255 metres on dry ground. P99 is the time within which 99% of frames completed. Lower times indicate smoother movement.
-
-| Step | Mean FPS | Last 30 s | P99 ms | Worst ms | Frames >50 ms |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Iris baseline | 53.6 | 56.61 | 32.31 | 52.47 | 4 |
-| Scoped reloads + CPU limits | 52.13 | 55.53 | 39.37 | 54.18 | 1 |
-| Progressive terrain | 54.23 | 56.92 | 32.01 | 40.01 | 0 |
-| Weighted queues | 53.16 | 57.93 | 42.56 | 57.77 | 11 |
-| Guest preparation | 53.16 | 56.68 | 34.59 | 50.0 | 1 |
-| Shared meshes | 56.23 | 58.54 | 29.63 | 48.77 | 0 |
-| Faster cache checks | 56.48 | 59.17 | 30.39 | 39.58 | 0 |
-| Adaptive CPU budget | 56.88 | 59.16 | 30.27 | 47.87 | 0 |
-| Staged shader setup | 52.47 | 56.91 | 33.7 | 45.48 | 0 |
-| Shared textures | 53.63 | 58.57 | 31.97 | 45.12 | 0 |
-| Binding reuse | 53.16 | 57.54 | 32.75 | 43.21 | 0 |
-| Vulkan · SDL x11 | 51.66 | 56.21 | 35.03 | 47.14 | 0 |
-| Final repeat | 58.31 | 61.21 | 30.55 | 47.39 | 0 |
-| Adaptive repeat | 54.39 | 58.39 | 30.74 | 43.81 | 0 |
+|Stage|P1|P2|P3|P4|
+|---|---:|---:|---:|---:|
+|1 · Iris baseline|54.21 / 36.99|29.34 / 34.84|7.08 / 9.95|4.44 / 6.41|
+|2 · Scoped reloads + CPU limits|52.82 / 21.12|48.51 / 42.96|36.76 / 35.52|28.41 / 25.66|
+|3 · Progressive terrain|51.2 / 45.97|48.38 / 83.53|34.29 / 60.7|20.02 / 44.49|
+|4 · Weighted queues|32.47 / 58.22|41.77 / 49.51|27.9 / 31.64|25.36 / 30.13|
+|5 · Guest preparation|55.86 / 60.44|41.72 / 72.97|30.12 / 51.59|27.74 / 42.92|
+|6 · Shared meshes|59.34 / 51.61|51.95 / 47.77|35.95 / 29.58|33.93 / 26.86|
+|7 · Faster cache checks|58.35 / 60.74|49.05 / 74.06|30.2 / 44.54|31.61 / 40.24|
+|8 · Adaptive CPU budget|55.86 / 57.2|54.44 / 79.82|41.33 / 49.32|34.62 / 45.27|
+|9 · Staged shader setup|64.83 / 29.98|72.05 / 57.99|46.46 / 43.51|39.8 / 39.61|
+|10 · Shared textures|39.88 / 52.34|64.65 / 62.32|45.95 / 47.36|40.72 / 43.66|
+|11 · Binding reuse|31.1 / 75.19|51.8 / 76.47|39.46 / 54.67|33.24 / 45.85|
+|12 · RC with menus closed|56.21 / 70.85|54.21 / 63.47|38.98 / 47.7|33.53 / 43.98|
 
 </details>
 
-[Methods, commits, limitations and CSVs](docs/progression/README.md) · [Iris resource tests](https://github.com/Darknior/Iris/tree/lab-v0.2.0/docs/multiview)
+### Four players walking
 
-### Earlier Vulkan test with VSync (60 Hz display target)
+![Mean FPS, final 30 seconds, frame times and slow frames for both renderers](docs/uncapped/walk.png)
 
-We tested Minecraft Java 26.3 on Batocera with a Radeon RX 9070 XT, Vulkan, Sodium 0.9.4, Iris 1.12.3 and [Complementary Unbound](https://www.complementary.dev/shaders/) 5.10.1 on the **HIGH** preset. The TV ran at 1920 × 1080 and 60 Hz with VSync enabled.
+<details>
+<summary>All 12 stages · movement and frame pacing · OpenGL / Vulkan</summary>
 
-- **Joining a world.** Guests start with a smaller terrain radius. It grows in stages toward the configured distance as the frame and server tick times recover. Iris prepares one waiting view at a time when the other players have settled.
-- **Moving through terrain.** Sodium worker time and upload estimates are apportioned according to each view’s outstanding work. Vulkan bindings reuse lookup tables.
-- **Reusing geometry.** An optional [Sodium patch](https://github.com/Darknior/Bato-Minecraft/tree/codex/shared-terrain/tools/sodium) skips CPU mesh construction when the nearby blocks, biomes, lighting, face order and other inputs match. GPU buffers and translucent sorting remain independent.
+The first minute includes terrain loading. The final 30 seconds show how movement settled. Lower P99 frame times and fewer frames over 50 ms indicate smoother movement.
 
-![Lowest sampled FPS during joins and four-player frame rates over two minutes](docs/assets/iris/terrain.png)
+|Stage|Mean FPS|Final 30 s|P99 ms|Frames > 50 ms|
+|---|---:|---:|---:|---:|
+|1 · Iris baseline|49.5 / 58.87|55.29 / 63.95|39.27 / 35.03|23 / 14|
+|2 · Scoped reloads + CPU limits|52.61 / 56.51|56.04 / 60.84|40.48 / 39.68|5 / 10|
+|3 · Progressive terrain|50.89 / 62.75|54.5 / 65.52|41.96 / 26.1|9 / 4|
+|4 · Weighted queues|53.13 / 57.65|58.07 / 62.51|43.26 / 36.79|9 / 1|
+|5 · Guest preparation|51.44 / 62.88|56.0 / 65.67|48.03 / 25.97|22 / 0|
+|6 · Shared meshes|55.58 / 58.65|58.07 / 62.43|33.53 / 35.7|1 / 3|
+|7 · Faster cache checks|54.13 / 62.49|57.31 / 64.9|34.82 / 26.45|1 / 0|
+|8 · Adaptive CPU budget|51.38 / 62.73|56.37 / 65.62|34.43 / 29.4|0 / 0|
+|9 · Staged shader setup|55.9 / 60.36|59.15 / 64.38|30.48 / 29.99|0 / 0|
+|10 · Shared textures|54.65 / 60.26|57.31 / 64.65|30.0 / 30.57|0 / 1|
+|11 · Binding reuse|49.37 / 64.06|55.79 / 66.58|35.57 / 25.83|0 / 0|
+|12 · RC with menus closed|51.31 / 61.09|57.25 / 64.55|36.37 / 29.21|2 / 0|
 
-| Four-player walk | Mean FPS | 99th percentile frame time | Longest frame |
-| --- | ---: | ---: | ---: |
-| Adaptive scheduling, independent meshes | 58.75 | 26.8 ms | 42.0 ms |
-| Same build with CPU mesh reuse | 59.35 | 26.5 ms | 46.9 ms |
+</details>
 
-Each build ran once for 121 seconds on the same four dry routes. With mesh reuse, the lowest one-second FPS samples during the three joins went from 30, 27 and 27 to 38, 29 and 32. The longest frame during movement increased. More runs are needed to establish a repeatable gain. [Browse the measurements and charts](https://github.com/Darknior/Bato-Minecraft/tree/codex/shared-terrain/docs/benchmarks).
-
-## Enclosed views
-
-[Enclosed views 0.1.0](addons/enclosed-views/README.md) passed a local play test. Each camera keeps normal lighting until the detector confirms an enclosed space. Players above ground keep independent shadows. The optional module is separate from the core JAR.
-
-![Four-player indoor tests with the optimized path enabled and disabled](docs/uncapped/indoor.png)
-
-The automated indoor walk measured 79.1 → 186.2 FPS under OpenGL and 92.6 → 235.3 FPS under native Vulkan. In the open pool the detector skipped no shadow passes. [Scene data and limits](docs/uncapped/targeted.md).
+[Method and charts](docs/uncapped/README.md) · [Raw measurements](docs/uncapped/measurements.csv) · [Build combinations](docs/uncapped/builds.csv)
 
 ## Shadow experiment
 
-**Independent shadows remain enabled.** We tried sharing one solid terrain shadow map among nearby players, then rendering up to four as they separated. Each view still rendered foliage, translucent surfaces, creatures and players separately.
+After stage 6 we tried sharing terrain shadow maps between nearby players. As players separated, the prototype could use up to four maps. **We kept independent shadows.** Sharing reduced performance on both display paths during the 25-second test.
 
-On the same short stress route, four independent views averaged **53.19 FPS**. The first prototype averaged **48.99 FPS** and sharing only solid terrain averaged **44.24 FPS**. Wider terrain coverage and texture copies may outweigh the saved draws. We have kept the experiment on its own branch for further investigation.
+| Trial | OpenGL FPS | Vulkan FPS |
+|---|---:|---:|
+| Independent → shared shadow maps | 44.70 → 42.81 | 54.06 → 50.50 |
 
-[Experimental Iris code](https://github.com/Darknior/Iris/tree/codex/terrain-shadows) · [Shadow tests and graph](https://github.com/Darknior/Bato-Minecraft/tree/codex/terrain-shadows/docs/benchmarks)
+[Experimental Iris branch](https://github.com/Darknior/Iris/tree/codex/terrain-shadows) · [Test protocol](docs/uncapped/targeted.md#cpu-shadow-maps-and-visibility)
+
+### CPU scheduling and visibility
+
+The CPU comparison showed less than half an FPS difference during steady movement. EntityCulling helped slightly in one OpenGL run and slowed the Vulkan run. It remains disabled. Each row uses its own test route or timing window.
+
+| Trial | OpenGL FPS | Vulkan FPS |
+|---|---:|---:|
+| Fixed → adaptive worker limit | 57.93 → 58.03 | 64.24 → 63.77 |
+| EntityCulling off → on | 51.73 → 52.99 | 57.41 → 56.18 |
+
+## Menu backgrounds
+
+Lab 0.3.0 reduces rendering behind an open inventory or dialog while the world keeps ticking. Every view resumed rendering on the first frame after closing its menu. Each phase lasted ten seconds. These higher rates apply while menus cover part of the world.
+
+![Frame rates with one to three inventories, a dialog and all menus closed](docs/uncapped/inventories.png)
+
+Each arrow shows the same scene with the optimization off → on.
+
+| Scene | OpenGL FPS | Vulkan FPS |
+|---|---:|---:|
+|One inventory|49.4 → 74.6|58.6 → 77.1|
+|Two inventories|54.3 → 106.5|60.0 → 108.6|
+|Three inventories|55.2 → 186.0|60.4 → 175.5|
+|P1 dialog only|56.7 → 76.4|63.7 → 76.0|
+|All closed|57.7 → 60.6|65.3 → 64.8|
+
+## Enclosed views
+
+The optional [Enclosed Views 0.1.0 add-on](addons/enclosed-views/README.md) checks each camera separately. Once a view is enclosed, it filters atmospheric effects and skips the solar shadow pass. Players outdoors keep their own shadows. The open pool triggered no skipped passes.
+
+![OpenGL and Vulkan results for enclosed spaces, tunnel transitions, water and mixed views](docs/uncapped/indoor.png)
+
+Each arrow shows the instrumented shader with the optimization off → on.
+
+| Scene | OpenGL FPS | Vulkan FPS |
+|---|---:|---:|
+|Indoor walk|79.1 → 186.2|92.6 → 235.3|
+|Ore|128.6 → 261.5|143.0 → 313.0|
+|Tunnel transitions|69.3 → 81.6|77.0 → 91.0|
+|Roof opening|216.0 → 268.0|278.1 → 348.2|
+|Underwater|80.3 → 145.0|89.3 → 162.9|
+|Open pool|114.7 → 113.6|124.0 → 125.8|
+|Two enclosed views|88.0 → 111.2|97.2 → 125.4|
+
+The playable add-on passed a separate manual test on Vulkan through XWayland. Ice cave rendering remains unverified because the shader logged an unresolved uniform even in the control runs.
+
+[All 18 targeted tests](docs/uncapped/targeted.md) · [Earlier measurements and graphs](docs/benchmark-archive.md)
 
 ## Build notes
 
