@@ -19,18 +19,24 @@ import net.minecraft.server.network.EventLoopGroupHolder;
 final class Browser extends Screen {
 	private static final String[] TABS = {"favorites", "public", "recent"};
 	private static final String[] MODES = {"allModes", "games", "creative", "survival"};
-	private static final String[] LANGS = {"", "FR", "EN"};
+	private static final String[] SORTS = {"popular", "players", "ping"};
+	private List<Catalog.Item> snapshot;
+	private String language, country = "";
+	private int sort, total, pickerPage;
+	private boolean picking, countries;
+	private List<String> choices;
+	private List<ServerData> lastPage = List.of();
 	private final Screen parent;
 	private final boolean lan;
 	private final Map<ServerData, Button> visible = new LinkedHashMap<>();
 	private final List<ServerData> servers = new ArrayList<>();
-	private final Map<ServerData, Servers.Entry> tags = new HashMap<>();
+	private final Map<ServerData, Catalog.Item> tags = new HashMap<>();
 	private ServerList favorites;
 	private LanServerDetector detector;
 	private LanServerList local;
 	private ServerStatusPinger pinger;
 	private ExecutorService workers;
-	private int tab, page, language, mode, age;
+	private int tab, page, mode, age;
 	private boolean compatible, dirty;
 	private String empty;
 
@@ -41,6 +47,8 @@ final class Browser extends Screen {
 	}
 
 	@Override protected void init() {
+		if (language == null) language = Catalog.language(System.getenv().getOrDefault(
+			"BATO_ES_LANGUAGE", minecraft.getLanguageManager().getSelected()));
 		if (pinger == null) load();
 		layout();
 	}
@@ -64,28 +72,49 @@ final class Browser extends Screen {
 		favorites.load();
 		if (tab == 0) {
 			for (int i = 0; i < favorites.size(); i++) servers.add(favorites.get(i));
+		} else if (tab == 2) {
+			for (var entry : Servers.read(false)) servers.add(entry.server());
 		} else {
-			for (var entry : Servers.read(tab == 1)) {
-				ServerData server = entry.server();
-				tags.put(server, entry);
+			snapshot = Catalog.items;
+			var merged = new LinkedHashMap<String,Catalog.Item>();
+			for (var entry : Servers.read(true)) {
+				merged.put(entry.address(), new Catalog.Item(entry.name(), entry.address(),
+					List.of(Catalog.language(entry.language())), "", entry.modes(), 0, -1, false));
+			}
+			for (var item : snapshot) merged.put(item.address(), item);
+			for (var item : merged.values()) {
+				var server = new ServerData(item.name(), item.address(), ServerData.Type.OTHER);
+				tags.put(server, item);
 				servers.add(server);
 			}
 		}
+	}
+
+	private void ping(List<ServerData> rows) {
+		if (lan || lastPage.equals(rows)) return;
+		stop();
+		lastPage = rows;
+		age = 0;
+		pinger = new ServerStatusPinger();
 		workers = Executors.newFixedThreadPool(4, Thread.ofPlatform().daemon().factory());
 		var session = pinger;
 		var client = minecraft;
-		for (ServerData server : servers) {
+		boolean directory = tab == 1;
+		for (ServerData server : rows) {
+			if (server.state() == ServerData.State.SUCCESSFUL || server.state() == ServerData.State.INCOMPATIBLE) continue;
 			server.setState(ServerData.State.PINGING);
 			workers.submit(() -> {
 				try {
+					if (directory && !Catalog.publicHost(server.ip)) throw new IOException();
+					if (Thread.currentThread().isInterrupted()) return;
 					session.pingServer(server, () -> {}, () -> client.execute(() -> {
 						if (session != pinger) return;
 						server.setState(server.protocol == SharedConstants.getCurrentVersion().protocolVersion()
 							? ServerData.State.SUCCESSFUL : ServerData.State.INCOMPATIBLE);
-						dirty |= tab == 1 && compatible;
+
 					}), EventLoopGroupHolder.remote(false));
 				} catch (Exception e) {
-					client.execute(() -> server.setState(ServerData.State.UNREACHABLE));
+					client.execute(() -> { if (session == pinger) server.setState(ServerData.State.UNREACHABLE); });
 				} finally {
 					client.execute(() -> { if (session != pinger) session.removeAll(); });
 				}
@@ -99,10 +128,11 @@ final class Browser extends Screen {
 		if (workers != null) workers.shutdownNow();
 		if (pinger != null) pinger.removeAll();
 		pinger = null;
+		lastPage = List.of();
 	}
 
 	@Override public void removed() { stop(); }
-	@Override public void onClose() { minecraft.gui.setScreen(parent); }
+	@Override public void onClose() { if (picking) { picking = false; layout(); } else minecraft.gui.setScreen(parent); }
 
 	private Button button(int x, int y, int w, Component label, Runnable action) {
 		return addRenderableWidget(Button.builder(label, b -> action.run()).bounds(x, y, w, 20).build());
@@ -120,13 +150,58 @@ final class Browser extends Screen {
 	private boolean matches(ServerData s) {
 		if (tab != 1) return true;
 		var entry = tags.get(s);
-		return (language == 0 || LANGS[language].equals(entry.language()))
-			&& (mode == 0 || entry.modes().contains(MODES[mode]))
-			&& (!compatible || s.state() == ServerData.State.SUCCESSFUL);
+		boolean game = switch (mode) {
+			case 1 -> entry.modes().contains("games") || entry.modes().contains("minigames");
+			case 2 -> entry.modes().contains("creative") || entry.modes().contains("creative-mode");
+			case 3 -> entry.modes().contains("survival") || entry.modes().contains("survival-mode");
+			default -> true;
+		};
+		return (language.isEmpty() || entry.languages().contains(language))
+			&& (country.isEmpty() || country.equals(entry.country())) && game
+			&& (!compatible || entry.compatible() || s.state() == ServerData.State.SUCCESSFUL);
+	}
+
+	private Component option(String code, boolean region) {
+		if (code.isEmpty()) return text(region ? "countries" : "languages");
+		var locale = Locale.forLanguageTag(minecraft.getLanguageManager().getSelected().replace('_','-'));
+		return Component.literal(region ? Locale.of("", code).getDisplayCountry(locale)
+			: Locale.forLanguageTag(code).getDisplayLanguage(locale));
+	}
+
+	private void choose(boolean region) {
+		picking = true;
+		countries = region;
+		pickerPage = 0;
+		var codes = new TreeSet<String>();
+		for (var entry : tags.values()) {
+			if (region) codes.add(entry.country());
+			else codes.addAll(entry.languages());
+		}
+		codes.remove("");
+		choices = new ArrayList<>(codes);
+		choices.sort(Comparator.comparing(c -> option(c, region).getString()));
+		choices.addFirst("");
+		layout();
+	}
+
+	private void picker() {
+		int w = Math.min(width-16, 420), x = (width-w)/2, count = 3*Math.max(1,(height-60)/24);
+		for (int i = 0; i < count && pickerPage*count+i < choices.size(); i++) {
+			String code = choices.get(pickerPage*count+i);
+			button(x+i%3*(w/3),26+i/3*24,w/3-3,option(code,countries), () -> {
+				if (countries) country = code; else language = code;
+				picking = false;
+				filter();
+			});
+		}
+		button(x,height-27,36,Component.literal("<"), () -> { pickerPage--; layout(); }).active = pickerPage > 0;
+		button(x+w-36,height-27,36,Component.literal(">"), () -> { pickerPage++; layout(); }).active = (pickerPage+1)*count < choices.size();
+		button(x+40,height-27,w-80,Component.translatable("gui.back"),this::onClose);
 	}
 
 	private void layout() {
 		clearWidgets();
+		if (picking) { picker(); return; }
 		visible.clear();
 		int w = Math.min(420, width - 16), x = (width - w) / 2, third = (w - 8) / 3;
 		int y = 26;
@@ -137,19 +212,34 @@ final class Browser extends Screen {
 			}
 			y += 24;
 			if (tab == 1) {
-				button(x,y,third,language == 0 ? text("languages") : Component.literal(LANGS[language]),
-					() -> { language = (language + 1) % LANGS.length; filter(); });
-				button(x+third+4,y,third,text(MODES[mode]), () -> { mode = (mode + 1) % MODES.length; filter(); });
-				button(x+2*(third+4),y,third,text(compatible ? "compatible" : "versions"),
-					() -> { compatible = !compatible; filter(); });
+				button(x,y,third,option(language,false), () -> choose(false));
+				button(x+third+4,y,third,option(country,true), () -> choose(true));
+				button(x+2*(third+4),y,third,text(MODES[mode]), () -> { mode = (mode + 1) % MODES.length; filter(); });
+				y += 24;
+				button(x,y,third,text(compatible ? "compatible" : "versions"), () -> { compatible = !compatible; filter(); });
+				button(x+third+4,y,third,text(SORTS[sort]), () -> { sort = (sort+1)%SORTS.length; filter(); });
+				button(x+2*(third+4),y,third,text("reset"), () -> {
+					language = country = "";
+					mode = sort = 0;
+					compatible = false;
+					filter();
+				});
 				y += 24;
 			}
 		}
 		int count = Math.max(1, (height - 56 - y) / 24);
-		var list = servers.stream().filter(this::matches).toList();
+		var stream = servers.stream().filter(this::matches);
+		if (tab == 1) stream = stream.sorted(Comparator.comparingInt(
+			(ServerData s) -> sort == 1 ? tags.get(s).players() : tags.get(s).popularity()).reversed());
+		var list = stream.toList();
+		total = list.size();
 		int pages = Math.max(1, (list.size() + count - 1) / count);
 		page = Math.min(page, pages - 1);
-		for (ServerData s : list.stream().skip((long)page * count).limit(count).toList()) {
+		var rows = list.stream().skip((long)page * count).limit(count).toList();
+		ping(rows);
+		if (tab == 1 && sort == 2) rows = rows.stream().sorted(Comparator.comparingLong(
+			s -> s.state() == ServerData.State.SUCCESSFUL ? s.ping : Long.MAX_VALUE)).toList();
+		for (ServerData s : rows) {
 			int extra = tab == 0 ? 0 : 26;
 			var row = button(x, y, w-extra, label(s), () -> connect(s));
 			row.setTooltip(Tooltip.create(Component.literal(s.ip)));
@@ -227,7 +317,13 @@ final class Browser extends Screen {
 			case UNREACHABLE -> "§7" + text("unknown").getString();
 			default -> "…";
 		};
-		String lang = tab == 1 ? " (" + tags.get(s).language() + ")" : "";
+		String lang = "";
+		if (tab == 1) {
+			var item = tags.get(s);
+			String codes = String.join("/", item.languages().stream().sorted(Comparator.comparing(code -> !code.equals(language))).limit(3).toList());
+			if (!item.country().isEmpty()) codes += " " + item.country();
+			if (!codes.isBlank()) lang = " (" + codes.strip() + ")";
+		}
 		return Component.literal(s.name + lang + "    " + state);
 	}
 
@@ -244,13 +340,22 @@ final class Browser extends Screen {
 		} else if (++age == 200) {
 			for (var s : servers) if (s.state() == ServerData.State.PINGING) s.setState(ServerData.State.UNREACHABLE);
 		}
+		if (picking) return;
+		if (tab == 1 && snapshot != Catalog.items) { load(); dirty = true; }
+		if (tab == 1 && sort == 2 && age > 0 && age <= 200 &&
+			lastPage.stream().noneMatch(s -> s.state() == ServerData.State.PINGING)) {
+			age = 201;
+			dirty = true;
+		}
 		if (dirty) { dirty = false; layout(); }
 		if (!lan && age % 5 == 0) visible.forEach((s,b) -> b.setMessage(label(s)));
 	}
 
 	@Override public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float delta) {
 		super.extractRenderState(graphics, mx, my, delta);
-		graphics.centeredText(font, title, width/2, 8, 0xffffffff);
-		if (visible.isEmpty()) graphics.centeredText(font, text(empty), width/2, height/2, 0xffc7dae7);
+		Component header = picking ? text(countries ? "countries" : "languages") : tab == 1
+			? Component.literal("Modrinth · " + total + "/" + servers.size() + " · ").append(text(Catalog.status)) : title;
+		graphics.centeredText(font, header, width/2, 8, 0xffffffff);
+		if (!picking && visible.isEmpty()) graphics.centeredText(font, text(empty), width/2, (height + (tab == 1 ? 46 : 0))/2, 0xffc7dae7);
 	}
 }

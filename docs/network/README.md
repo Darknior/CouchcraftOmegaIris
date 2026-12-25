@@ -8,15 +8,20 @@
 
 ![Public server browser](servers-fr.jpg)
 
-**Internet servers** preserves Minecraft's safety prompt, account permissions and connection flow. Add a server to Favorites manually or select the star. Manage list opens the vanilla server manager. The public tab contacts the listed servers for status, so those operators can see your IP. Green OK means the advertised protocol matches the client. A successful ping does not guarantee admission. The last 12 successful non-LAN, non-Realm server logins are stored locally in config/couchcraft-recent.json. Clearing history leaves favorites intact.
+**Internet servers** preserves Minecraft's safety prompt, account permissions and connection flow. Add a server to Favorites manually or select the star. Manage list opens the vanilla server manager. Couchcraft fetches [Modrinth Java server projects](https://modrinth.com/news/article/introducing-server-projects/) in the background when Minecraft starts. It requests up to 3,000 vanilla entries, deduplicates addresses and caches the result per game version. Four bundled entries remain available if the service fails. Only the displayed page is queried for status. Those operators can see your IP.
+
+The initial language filter follows EmulationStation, falling back to Minecraft outside Batocera. Country and language are separate. Missing countries are never inferred from languages. Clear filters to browse all entries. Popularity uses verified plays over two weeks. Online player sorting uses the directory snapshot. Ping sorting is local to the page. Compatibility estimates use advertised versions, protocol and successful probes. Green OK means the advertised protocol matches the client. A successful ping does not guarantee admission. The last 12 successful non-LAN, non-Realm server logins are stored locally in config/couchcraft-recent.json. Clearing history leaves favorites intact.
 
 ## Contributing
 
-Update [the bundled catalog](../../src/main/resources/couchcraft-servers.json) by PR. Use Java addresses published by the server operator, a primary language and modes from games, survival and creative. Verify the address before release. Catalog changes ship with the mod. This independent list does not imply endorsement or moderation by Mojang.
+Update [the bundled catalog](../../src/main/resources/couchcraft-servers.json) by PR. Use Java addresses published by the server operator, a primary language and modes from games, survival and creative. Verify the address before release. Changes to this fallback list ship with the mod. This independent list does not imply endorsement or moderation by Mojang.
 
 Sources include [Play-MC](https://play-mc.fr/), [CubeCraft](https://www.cubecraft.net/play/java/), [EarthMC](https://earthmc.net/docs/ip) and [Hypixel](https://support.hypixel.net/hc/en-us/articles/360019495360-How-to-Join-the-Hypixel-Server).
 
 ## TEST verification
+
+The updated French browser showed 93 matching entries out of 2,000 including the fallback list. Selecting France reduced the list to one entry with a declared country. Counts vary with Modrinth data. The earlier bundled-list tests follow.
+
 
 The virtual display used a disposable client directory, the TEST mod set, no Microsoft credentials, reduced view distance and no user worlds. The host test ran with a private network namespace.
 

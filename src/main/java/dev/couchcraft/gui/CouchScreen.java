@@ -144,7 +144,7 @@ public final class CouchScreen extends OptionsSubScreen {
 			PlayerContext user = Profiles.playerUsing(profile);
 			MutableComponent label = Component.literal(profile.name()).withStyle(ChatFormatting.WHITE);
 			if (user != null) {
-				label.append(Component.literal("  playing as P" + (user.slot + 1)).withColor(user.color() & 0xFFFFFF));
+				label.append(text("couchcraft.screen.playing", "  playing as P%s", user.slot + 1).withColor(user.color() & 0xFFFFFF));
 			}
 
 			Button rename = Button.builder(text("couchcraft.profiles.rename", "Rename"), button -> this.minecraft.gui.setScreen(new NameEntryScreen(

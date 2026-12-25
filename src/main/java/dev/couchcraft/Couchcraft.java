@@ -11,6 +11,7 @@ public final class Couchcraft implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		CouchConfig.load();
+		dev.couchcraft.network.Catalog.start();
 		LOGGER.info("[Couchcraft] Loaded. Single-client split screen for up to 4 players.");
 	}
 }
