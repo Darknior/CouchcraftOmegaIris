@@ -1,0 +1,6 @@
+[
+  {"name":"Play-MC.fr","address":"play-mc.fr","language":"FR","modes":["survival","creative","games"]},
+  {"name":"CubeCraft","address":"play.cubecraft.net","language":"EN","modes":["games"]},
+  {"name":"EarthMC","address":"join.earthmc.net","language":"EN","modes":["survival"]},
+  {"name":"Hypixel","address":"mc.hypixel.net","language":"EN","modes":["games"]}
+]

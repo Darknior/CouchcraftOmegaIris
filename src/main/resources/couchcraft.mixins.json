@@ -27,6 +27,7 @@
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"PauseScreenMixin",
+		"NetworkTitleMixin",
 		"ProfileFovMixin",
 		"PacketProcessorMixin",
 		"ScreenshotMixin",

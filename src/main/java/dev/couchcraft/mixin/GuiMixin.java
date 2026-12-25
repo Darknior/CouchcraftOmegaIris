@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
+import dev.couchcraft.network.NetworkPlay;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.VirtualWindow;
@@ -39,7 +40,7 @@ public abstract class GuiMixin {
 			for (PlayerContext context : Couch.contexts()) {
 				if (context.gui == (Object)this) {
 					try (Couch.Scope ignored = Couch.enter(context)) {
-						original.call(screen);
+						original.call(NetworkPlay.route(screen));
 					}
 
 					return;
@@ -47,6 +48,6 @@ public abstract class GuiMixin {
 			}
 		}
 
-		original.call(screen);
+		original.call(NetworkPlay.route(screen));
 	}
 }

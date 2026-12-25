@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import dev.couchcraft.network.NetworkPlay;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.dev.DevHarness;
@@ -252,5 +253,10 @@ public abstract class MinecraftMixin {
 	@Inject(method = "resizeGui", at = @At("TAIL"))
 	private void couchcraft$relayoutOnResize(final CallbackInfo ci) {
 		Couch.markLayoutDirty();
+	}
+
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void couchcraft$autoHost(CallbackInfo ci) {
+		NetworkPlay.tick((Minecraft)(Object)this);
 	}
 }
