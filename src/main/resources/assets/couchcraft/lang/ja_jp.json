@@ -3,7 +3,7 @@
 	"couchcraft.network.clearPrompt": "最近のサーバーを消去しますか？お気に入りは残ります。",
 	"couchcraft.network.solo": "ソロ・協力",
 	"couchcraft.network.host": "LANで公開",
-	"couchcraft.network.internet": "インターネットサーバー",
+	"couchcraft.network.internet": "オンラインで遊ぶ",
 	"couchcraft.network.join": "LANに参加",
 	"couchcraft.network.status": "LAN公開中",
 	"couchcraft.network.open": "LANに公開",

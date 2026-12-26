@@ -3,7 +3,7 @@
 	"couchcraft.network.clearPrompt": "移除最近的服务器？收藏将保留。",
 	"couchcraft.network.solo": "单人 / 合作",
 	"couchcraft.network.host": "创建局域网游戏",
-	"couchcraft.network.internet": "互联网服务器",
+	"couchcraft.network.internet": "在线游戏",
 	"couchcraft.network.join": "加入局域网",
 	"couchcraft.network.status": "局域网已开启",
 	"couchcraft.network.open": "对局域网开放",

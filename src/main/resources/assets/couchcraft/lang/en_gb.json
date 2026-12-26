@@ -22,7 +22,7 @@
 	"couchcraft.network.clearPrompt": "Remove recent servers? Your favorites will be kept.",
 	"couchcraft.network.solo": "Solo / Couch",
 	"couchcraft.network.host": "Host LAN",
-	"couchcraft.network.internet": "Internet servers",
+	"couchcraft.network.internet": "Play online",
 	"couchcraft.network.join": "Join LAN",
 	"couchcraft.network.status": "LAN active",
 	"couchcraft.network.open": "Open to LAN",
