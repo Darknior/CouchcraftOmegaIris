@@ -67,7 +67,7 @@ In **Play online**, use the button next to Refresh to choose Ask, Auto or Refuse
 
 ## Network play in Lab 0.4.0
 
-Choose **Host LAN** to share a world under its existing name or **Join LAN** to discover nearby games. **Play online** lets you filter the Modrinth catalog by country and language, save favorites and add a server by address. The [network guide](docs/network/README.md) covers discovery, account requirements, privacy and testing. Online play uses the signed-in player. Extra split-screen players remain local.
+Choose **Host LAN** to share a world under its existing name or **Join LAN** to discover nearby games. **Play online** lets you filter the Modrinth catalog by country and language, save favorites and add a server by address. The [network guide](docs/network/README.md) covers discovery, account requirements, privacy and testing. Online play uses the signed-in player. On a private LAN, this experimental build supports up to four local profiles per station and 16 players per world. [Setup and test limits](docs/network/README.md#local-profiles-on-lan).
 
 ## Download
 

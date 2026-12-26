@@ -28,6 +28,7 @@
 		"MouseHandlerMixin",
 		"PauseScreenMixin",
 		"NetworkTitleMixin",
+		"LanNameMixin",
 		"ProfileFovMixin",
 		"PacketProcessorMixin",
 		"ScreenshotMixin",

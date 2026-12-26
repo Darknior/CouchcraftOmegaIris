@@ -4,7 +4,31 @@
 
 **Solo / Couch** keeps the world private. **Host LAN** opens the standard world picker and shares the selected or newly created world when play begins. Only the host can use the new Pause action. The button shows LAN status and displays the world's name and private IPv4 endpoints in chat. Guests do not receive command access from the LAN shortcut. Sharing makes the world reachable on the local network until the world closes or sharing is disabled in Minecraft.
 
-**Join LAN** listens for Minecraft announcements. Pick a world or use Direct Connect with the host address and the port shown by the host. A firewall, guest Wi-Fi or VM NAT can prevent discovery. Use compatible clients and separate licensed accounts on separate devices. Couch players share the host screen.
+**Join LAN** listens for Minecraft announcements. Pick a world or use Direct Connect with the host address and the port shown by the host. A firewall, guest Wi-Fi or VM NAT can prevent discovery. Use the same build on all stations. Each device needs its own game installation and local profile configuration.
+
+## Local profiles on LAN
+
+1. Select the local profile in Bato Minecraft TEST on each station. Use a trusted private network.
+2. On one station choose **Host LAN** and open the world. Only the host opens the save.
+3. On the other stations choose **Join LAN** and select the advertised world. Never open the same world files from another machine.
+4. Assign the first controller with **Select**. On each additional controller press **Start** and pick a local profile. Up to four views share each screen.
+
+The integrated server allows 16 players while published on LAN. Guest connections on joining stations use the existing private LAN endpoint and the normal Minecraft login flow. Internet servers and Microsoft profiles do not enable these additional network connections. Minecraft's multiplayer permissions still apply. The test did not use Microsoft accounts or Prism.
+
+The host keeps its original identities. On joining stations the displayed LAN names include a short station-specific suffix, even if four installations use the same local names. Keep the station ID private to each installation and stable between runs. On Batocera it lives in `/userdata/system/configs/bato-minecraft/couchcraft-station.txt`. Elsewhere it lives in the Fabric config folder. Copying that ID between PCs can cause a name collision. Changing the ID or renaming a profile can give that player a different LAN inventory. The game can warn that local chat messages cannot be verified.
+
+### Validation on Minecraft 26.3
+
+Four Java clients ran on one PC with separate game folders, a private virtual network without Internet access, a throwaway world, software Vulkan rendering and no shaders. The test invoked the LAN connection UI with a known address, added guests through Couchcraft and simulated movement. It measured connectivity, not frame rate.
+
+| Scenario | Observed |
+| --- | --- |
+| 1 to 4 clients with identical local names | 4, 8, 12 and 16 players on the host |
+| Four clients connected | Four active views per client, 16 entries in each player list |
+| Movement | All 16 distinct players moved more than 0.7 blocks on the server |
+| Fourth player on the last station left and rejoined | 16 → 15 → 16, same LAN name on return |
+
+Still to verify on physical machines with this build are discovery, real controllers, host load, long sessions and play on a LAN with Internet access. The isolated test used Minecraft's built-in LAN behavior when account services were unavailable.
 
 ![Public server browser](servers-fr.jpg)
 

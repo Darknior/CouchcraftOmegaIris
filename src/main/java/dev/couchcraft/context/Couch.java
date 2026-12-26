@@ -12,6 +12,7 @@ import net.minecraft.client.server.IntegratedServer;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.net.GuestConnector;
+import dev.couchcraft.net.LanProfiles;
 import dev.couchcraft.render.Compositor;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -440,7 +441,8 @@ public final class Couch {
 	// ---------------------------------------------------------------- guests
 
 	public static boolean canAddGuest(final Minecraft minecraft) {
-		return ready() && CONTEXTS.size() < MAX_PLAYERS && minecraft.hasSingleplayerServer() && minecraft.getSingleplayerServer() != null;
+		return ready() && CONTEXTS.size() < MAX_PLAYERS && ((minecraft.hasSingleplayerServer() && minecraft.getSingleplayerServer() != null)
+			|| GuestConnector.lanTarget(minecraft) != null);
 	}
 
 	private static int freeSlot() {
@@ -577,26 +579,28 @@ public final class Couch {
 		return guest;
 	}
 
-	/** Logs {@code guest} into the world as {@code profile}: the server saves them under the profile's fixed ID. */
+	/** Logs {@code guest} into the world as {@code profile}: LAN guests use a per-station name. */
 	private static void connectGuest(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
 		IntegratedServer server = minecraft.getSingleplayerServer();
-		if (server == null || Profiles.inUse(profile)) {
+		boolean remote = server == null;
+		if (Profiles.inUse(profile) || (remote && GuestConnector.lanTarget(minecraft) == null)) {
 			requestRemove(guest);
 			return;
 		}
 
 		// Never log in over someone already on the server (a LAN friend with the same name would be kicked).
-		if (server.getPlayerList().getPlayerByName(profile.name()) != null) {
+		String name = remote ? LanProfiles.guest(profile.name(), profile.id()) : profile.name();
+		if (remote ? minecraft.getConnection().getPlayerInfo(name) != null : server.getPlayerList().getPlayerByName(name) != null) {
 			LOGGER.warn("[Couchcraft] {} is already on this server; pick another profile", profile.name());
 			requestRemove(guest);
 			return;
 		}
 
 		guest.profile = profile;
-		guest.name = profile.name();
-		guest.profileId = profile.id();
+		guest.name = name;
+		guest.profileId = remote ? UUIDUtil.createOfflinePlayerUUID(name) : profile.id();
 		guest.badgeSince = System.currentTimeMillis();
-		GUEST_IDS.put(guest.name.toLowerCase(Locale.ROOT), guest.profileId);
+		if (!remote) GUEST_IDS.put(guest.name.toLowerCase(Locale.ROOT), guest.profileId);
 		Profiles.markPlayed(profile, guest.pad != null ? guest.pad.deviceKey() : null);
 		try (Scope ignored = enter(guest)) {
 			guest.gui.setScreen(new GenericMessageScreen(Component.translatableWithFallback("couchcraft.joining", "%s is joining…", guest.name)));
@@ -606,7 +610,7 @@ public final class Couch {
 		guest.connection = connection;
 		BY_CONNECTION.put(connection, guest);
 		GUEST_CONNECTIONS.add(connection);
-		LOGGER.info("[Couchcraft] {} joined as player {}", guest.name, guest.slot + 1);
+		LOGGER.info("[Couchcraft] Connecting {} as player {}", guest.name, guest.slot + 1);
 	}
 
 	/** Schedules a guest to leave at the start of the next frame. Safe to call from inside any scope. */
@@ -661,7 +665,7 @@ public final class Couch {
 
 		CONTEXTS.remove(context);
 		if (context.connection != null) {
-			GUEST_IDS.remove(context.name.toLowerCase(Locale.ROOT));
+			GUEST_IDS.remove(context.name.toLowerCase(Locale.ROOT), context.profileId);
 		}
 		if (context.pad != null) {
 			context.pad.release();
