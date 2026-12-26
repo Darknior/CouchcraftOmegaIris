@@ -511,10 +511,12 @@ public final class Couch {
 	private record PendingJoin(@Nullable Gamepad pad, Profile profile) {
 	}
 
+	private static final java.util.ArrayDeque<PlayerContext> LOGIN_QUEUE = new java.util.ArrayDeque<>();
 	private static final List<PendingJoin> PENDING_JOINS = new ArrayList<>();
 	private static final Map<PlayerContext, Profile> PENDING_CONNECTS = new IdentityHashMap<>();
 
 	private static void processPendingJoins(final Minecraft minecraft) {
+		startNextLogin(minecraft);
 		if (!PENDING_CONNECTS.isEmpty()) {
 			Map<PlayerContext, Profile> connects = new IdentityHashMap<>(PENDING_CONNECTS);
 			PENDING_CONNECTS.clear();
@@ -606,6 +608,22 @@ public final class Couch {
 			guest.gui.setScreen(new GenericMessageScreen(Component.translatableWithFallback("couchcraft.joining", "%s is joining…", guest.name)));
 		}
 
+		LOGIN_QUEUE.addLast(guest);
+		startNextLogin(minecraft);
+	}
+
+	// Fabric keeps one configuration channel registry for the entire client.
+	private static void startNextLogin(final Minecraft minecraft) {
+		if (LOGIN_QUEUE.isEmpty()) return;
+		for (PlayerContext context : CONTEXTS) {
+			if (!context.primary && context.connection != null && context.player() == null) return;
+		}
+		PlayerContext guest = LOGIN_QUEUE.removeFirst();
+		if (guest.removed || guest.connection != null) return;
+		if (minecraft.getSingleplayerServer() == null && GuestConnector.lanTarget(minecraft) == null) {
+			requestRemove(guest);
+			return;
+		}
 		Connection connection = GuestConnector.connect(minecraft, guest);
 		guest.connection = connection;
 		BY_CONNECTION.put(connection, guest);
@@ -658,6 +676,8 @@ public final class Couch {
 			minecraft.crosshairPickEntity = null;
 		}
 
+		LOGIN_QUEUE.remove(context);
+		PENDING_CONNECTS.remove(context);
 		context.removed = true;
 		if (context.connection != null) {
 			BY_CONNECTION.remove(context.connection);

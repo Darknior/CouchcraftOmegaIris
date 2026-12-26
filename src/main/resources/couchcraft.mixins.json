@@ -27,6 +27,7 @@
 		"MenuWorldMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
+		"access.MousePosition",
 		"PauseScreenMixin",
 		"NetworkTitleMixin",
 		"LanNameMixin",

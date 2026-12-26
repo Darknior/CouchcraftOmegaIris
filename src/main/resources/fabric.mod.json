@@ -6,7 +6,7 @@
 	],
 	"version": "${version}",
 	"name": "Couchcraft Omega",
-	"description": "Local split screen for Minecraft Java 26.3 with per-player shaders, gamepads and private LAN play.",
+	"description": "Local split screen for Minecraft Java 26.4.1 with per-player shaders, gamepads and private LAN play.",
 	"authors": [
 		"Vasissualiyp",
 		"Zortos (original Couchcraft)"
@@ -29,7 +29,7 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
+		"minecraft": "~26.4.1",
 		"java": ">=25"
 	}
 }

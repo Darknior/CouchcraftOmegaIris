@@ -396,8 +396,8 @@ final class Browser extends Screen {
 		if (!lan && age % 5 == 0) visible.forEach((s,b) -> b.setMessage(label(s)));
 	}
 
-	@Override public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float delta) {
-		super.extractRenderState(graphics, mx, my, delta);
+	@Override public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		Component header = picking ? text(countries ? "countries" : "languages") : tab == 1
 			? Component.literal("Modrinth · " + total + "/" + servers.size() + " · ").append(text(Catalog.status)) : title;
 		graphics.centeredText(font, header, width/2, 8, 0xffffffff);
