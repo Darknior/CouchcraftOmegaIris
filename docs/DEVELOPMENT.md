@@ -8,8 +8,7 @@ cd CouchcraftOmega
 ./gradlew build
 ```
 
-The first build downloads the Distant Horizons jar (hash-checked, used only to compile the optional compat mixins; it is
-not bundled). The jar ends up in `build/libs/`. To run a development client:
+The jar ends up in `build/libs/`. To run a development client:
 
 ```sh
 ./gradlew runClient                  # dev client with the mod
@@ -34,7 +33,7 @@ measurement (frame-time percentiles per stage, load times). Options, passed as J
 
 For each player count it measures the Overworld and the Nether, standing still and while the players fly through
 ungenerated terrain. A view counts as loaded once every section around it has rendered and the chunks around the
-player's new position have stayed stable for two seconds. Drop `sodium.jar` and `distanthorizons.jar` into `run/mods/`
-to include them. Results from this harness are in [Benchmarks](BENCHMARKS.md).
+player's new position have stayed stable for two seconds. Drop `sodium.jar` into `run/mods/`
+to include it. Results from this harness are in [Benchmarks](BENCHMARKS.md).
 
 [← Back to the README](../README.md)

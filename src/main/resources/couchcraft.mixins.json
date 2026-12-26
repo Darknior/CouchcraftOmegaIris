@@ -19,6 +19,7 @@
 		"JoinFrameMixin",
 		"LevelExtractorMixin",
 		"IrisViewReloadMixin",
+		"PhysicsOceanMixin",
 		"SodiumBuilderMixin",
 		"SodiumQueueMixin",
 		"SodiumUploadMixin",

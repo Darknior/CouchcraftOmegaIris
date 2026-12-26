@@ -58,6 +58,3 @@ if __name__ == "__main__":
     cfg = {k: median_fps(v.split(",")) for k, v in (a.split("=") for a in sys.argv[2:])}
     figure(f"{out}/vanilla-vs-sodium.png",
            [("Vanilla rendering", cfg["vanilla"]), ("With Sodium", cfg["sodium"])], 8000)
-    if "dh" in cfg:
-        figure(f"{out}/distant-horizons.png",
-               [("Distant Horizons", cfg["dh"]), ("Distant Horizons + Sodium", cfg["sodium-dh"])], 2000)

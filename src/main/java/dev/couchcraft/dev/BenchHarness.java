@@ -365,8 +365,8 @@ public final class BenchHarness {
 		options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
 		options.pauseOnLostFocus = false;
 		record(
-			"{\"label\":\"config\",\"renderDistance\":%d,\"sodium\":%b,\"dh\":%b,\"width\":%d,\"height\":%d,\"fullscreen\":%b}",
-			RENDER_DISTANCE, net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium"), net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons"),
+			"{\"label\":\"config\",\"renderDistance\":%d,\"sodium\":%b,\"width\":%d,\"height\":%d,\"fullscreen\":%b}",
+			RENDER_DISTANCE, net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium"),
 			minecraft.getWindow().getScreenWidth(), minecraft.getWindow().getScreenHeight(), options.fullscreen().get()
 		);
 		serverCommand("gamerule advance_time false");
