@@ -55,6 +55,12 @@
   <a href="https://www.youtube.com/watch?v=0QxKSjfyBRs"><strong>▶ The subjectively perfect shader pack</strong></a> · EminGT on YouTube
 </p>
 
+## Private LAN play in Lab 0.4.3
+
+**Up to four players per screen, up to 16 per world.** Update every station, select local profiles and choose **Host LAN** on one device. Choose **Join LAN** on the others. Only the host opens the save. Extra split-screen connections are limited to trusted private LAN games.
+
+The experimental LAN test used four clients on one machine. All 16 players moved and the last guest rejoined with the same identity. [Setup, measurements and limitations](docs/network/README.md#local-profiles-on-lan).
+
 ## Online controller movement in Lab 0.4.2
 
 Remote servers now get the same directions that the game uses to move your character. The left stick uses eight keyboard directions online, with normalized diagonals. Single-player, local split screen and games identified by Minecraft as LAN retain analog movement.
@@ -71,7 +77,7 @@ Choose **Host LAN** to share a world under its existing name or **Join LAN** to 
 
 ## Download
 
-Lab 0.4.2 pairs [Couchcraft Omega 0.2.0+lab.6](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.2) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.3.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
+Lab 0.4.3 pairs [Couchcraft Omega 0.2.0+lab.7](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.3) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). If you already use Lab 0.4.2, update only CouchcraftOmegaIris. Iris is unchanged. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.3.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
 
 ## Play
 

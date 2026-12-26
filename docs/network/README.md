@@ -8,7 +8,7 @@
 
 ## Local profiles on LAN
 
-1. Select the local profile in Bato Minecraft TEST on each station. Use a trusted private network.
+1. Select the local profile in Bato Minecraft on each station. Use a trusted private network.
 2. On one station choose **Host LAN** and open the world. Only the host opens the save.
 3. On the other stations choose **Join LAN** and select the advertised world. Never open the same world files from another machine.
 4. Assign the first controller with **Select**. On each additional controller press **Start** and pick a local profile. Up to four views share each screen.
