@@ -9,10 +9,7 @@ import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
 
-/**
- * Keyboard movement plus true analog movement from the player's left stick. Installed for every local player,
- * so a single keyboard player is unaffected and a controller player walks at any speed between sneak and run.
- */
+/** Local play keeps analog speed. Online movement follows the same direction keys as vanilla. */
 public final class CouchInput extends KeyboardInput {
 	private static final float DIGITAL_THRESHOLD = 0.3F;
 
@@ -35,6 +32,12 @@ public final class CouchInput extends KeyboardInput {
 			return;
 		}
 
+		var client = Minecraft.getInstance();
+		var server = client.getCurrentServer();
+		applyStick(left, forward, !client.hasSingleplayerServer() && server != null && !server.isLan());
+	}
+
+	void applyStick(float left, float forward, boolean online) {
 		Input keys = this.keyPresses;
 		this.keyPresses = new Input(
 			keys.forward() || forward > DIGITAL_THRESHOLD,
@@ -45,6 +48,12 @@ public final class CouchInput extends KeyboardInput {
 			keys.shift(),
 			keys.sprint()
 		);
-		this.moveVector = new Vec2(left, forward);
+		if (online) {
+			Input input = this.keyPresses;
+			this.moveVector = new Vec2(Boolean.compare(input.left(), input.right()),
+				Boolean.compare(input.forward(), input.backward())).normalized();
+		} else {
+			this.moveVector = new Vec2(left, forward);
+		}
 	}
 }
