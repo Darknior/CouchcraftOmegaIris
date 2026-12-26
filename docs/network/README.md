@@ -35,3 +35,15 @@ The virtual display used a disposable client directory, the TEST mod set, no Mic
 | Recent servers | Cleared a fixture after confirmation and checked that a favorite remained. |
 
 A player confirmed Internet play on Batocera. Joining a LAN world with a second licensed account and automatic history recording still need separate validation.
+
+## Server resource packs
+
+![Resource pack mode next to Refresh in the French browser](packs-fr.jpg)
+
+The button next to Refresh cycles through three modes. The choice persists in `config/couchcraft-server-packs.txt` and applies to connections made from this online browser. LAN and Realms keep their normal behavior.
+
+- **Ask** is the default. Minecraft saves the decision in its server list. A public or recent address gets a hidden entry so accepting a pack does not add a visible favorite. Manage list lets you edit saved favorites.
+- **Auto** accepts server packs automatically, including changes. Use this only with servers you trust. Download hosts can see your IP address.
+- **Refuse** uses Minecraft's disabled setting. Minecraft can still prompt for a mandatory pack. Declining it prevents joining that server.
+
+Minecraft handles downloading, caching and unloading the pack. Your regular texture pack and shader settings stay in place. This control does not install mods or run server software.

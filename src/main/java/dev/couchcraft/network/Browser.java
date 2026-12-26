@@ -37,6 +37,30 @@ final class Browser extends Screen {
 	private ServerStatusPinger pinger;
 	private ExecutorService workers;
 	private int tab, page, mode, age;
+	private enum Packs { ASK, AUTO, REFUSE }
+	private static final java.nio.file.Path PACK_MODE = net.fabricmc.loader.api.FabricLoader
+		.getInstance().getConfigDir().resolve("couchcraft-server-packs.txt");
+	private Packs packs = readMode();
+
+	private static Packs readMode() {
+		try {
+			return Packs.valueOf(java.nio.file.Files.readString(PACK_MODE).trim());
+		} catch (IOException | IllegalArgumentException ignored) {
+			return Packs.ASK;
+		}
+	}
+
+	private void cyclePacks() {
+		var modes = Packs.values();
+		var next = modes[(packs.ordinal() + 1) % modes.length];
+		try {
+			java.nio.file.Files.writeString(PACK_MODE, next.name());
+			packs = next;
+			layout();
+		} catch (IOException e) {
+			org.slf4j.LoggerFactory.getLogger(Browser.class).warn("Cannot save server pack mode", e);
+		}
+	}
 	private boolean compatible, dirty;
 	private String empty;
 
@@ -255,7 +279,13 @@ final class Browser extends Screen {
 		int footer = height - 51;
 		button(x,footer,36,Component.literal("<"), () -> { page--; layout(); }).active = page > 0;
 		button(x+w-36,footer,36,Component.literal(">"), () -> { page++; layout(); }).active = page+1 < pages;
-		button(x+40,footer,w-80,Component.translatable("selectServer.refresh").append("   "+(page+1)+"/"+pages), () -> select(tab));
+		int refresh = lan ? w-80 : (w-84)*2/5;
+		var pagesLabel = Component.literal((page+1)+"/"+pages);
+		var refreshLabel = Component.translatable("selectServer.refresh").append(" ").append(pagesLabel);
+		button(x+40,footer,refresh,font.width(refreshLabel) <= refresh-8 ? refreshLabel : pagesLabel, () -> select(tab))
+			.setTooltip(Tooltip.create(Component.translatable("selectServer.refresh")));
+		if (!lan) button(x+44+refresh,footer,w-84-refresh,
+			text("packs." + packs.name().toLowerCase(Locale.ROOT)), this::cyclePacks);
 		button(x,height-27,third,text(lan ? "direct" : "add"), this::add);
 		if (tab == 2) button(x+third+4,height-27,third,text("clear"), () ->
 			minecraft.gui.setScreen(new ConfirmScreen(ok -> {
@@ -268,8 +298,23 @@ final class Browser extends Screen {
 	}
 
 	private void connect(ServerData s) {
-		if (minecraft.allowsMultiplayer() && ServerAddress.isValidAddress(s.ip))
-			ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(s.ip), s, false, null);
+		if (!minecraft.allowsMultiplayer() || !ServerAddress.isValidAddress(s.ip)) return;
+		if (!lan) {
+			if (packs == Packs.ASK) {
+				// Vanilla only saves prompt decisions for entries already in servers.dat.
+				var known = favorites.get(s.ip);
+				if (known != null) s = known;
+				else {
+					favorites.add(s, true);
+					favorites.save();
+				}
+			} else {
+				s = new ServerData(s.name, s.ip, ServerData.Type.OTHER);
+				s.setResourcePackStatus(packs == Packs.AUTO ? ServerData.ServerPackStatus.ENABLED
+					: ServerData.ServerPackStatus.DISABLED);
+			}
+		}
+		ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(s.ip), s, false, null);
 	}
 
 	private boolean saved(String address) {

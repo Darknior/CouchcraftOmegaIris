@@ -55,13 +55,17 @@
   <a href="https://www.youtube.com/watch?v=0QxKSjfyBRs"><strong>▶ The subjectively perfect shader pack</strong></a> · EminGT on YouTube
 </p>
 
+## Server resource packs in Lab 0.4.1
+
+In **Play online**, use the button next to Refresh to choose Ask, Auto or Refuse. Ask remembers each server’s answer across Favorites, Public and Recent. See [pack behavior and privacy](docs/network/README.md#server-resource-packs).
+
 ## Network play in Lab 0.4.0
 
 Choose **Host LAN** to share a world under its existing name or **Join LAN** to discover nearby games. **Play online** lets you filter the Modrinth catalog by country and language, save favorites and add a server by address. The [network guide](docs/network/README.md) covers discovery, account requirements, privacy and testing. Online play uses the signed-in player. Extra split-screen players remain local.
 
 ## Download
 
-Lab 0.4.0 pairs [Couchcraft Omega 0.2.0+lab.4](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.0) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.3.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
+Lab 0.4.1 pairs [Couchcraft Omega 0.2.0+lab.5](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.1) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). Back up your mods and replace both JARs together. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.3.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
 
 ## Play
 
