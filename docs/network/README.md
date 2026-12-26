@@ -34,4 +34,4 @@ The virtual display used a disposable client directory, the TEST mod set, no Mic
 | Filters and favorites | Combined French, minigames and compatible filters, added via star, reopened Favorites and added a manual test entry. |
 | Recent servers | Cleared a fixture after confirmation and checked that a favorite remained. |
 
-A second authenticated player, real server admission, automatic history recording after login and physical gamepad navigation still need live validation.
+A player confirmed Internet play on Batocera. Joining a LAN world with a second licensed account and automatic history recording still need separate validation.

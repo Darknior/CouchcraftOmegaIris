@@ -98,7 +98,7 @@ public final class Catalog {
 	private static JsonObject request(HttpClient client, int offset) throws Exception {
 		var req = HttpRequest.newBuilder(URI.create(URL + "&offset=" + offset))
 			.timeout(Duration.ofSeconds(10)).header("Accept-Encoding", "gzip")
-			.header("User-Agent","Darknior/CouchcraftOmegaIris/0.4.0-TEST (github.com/Darknior/CouchcraftOmegaIris)").build();
+			.header("User-Agent","Darknior/CouchcraftOmegaIris/0.4.0 (github.com/Darknior/CouchcraftOmegaIris)").build();
 		var response = client.send(req, HttpResponse.BodyHandlers.ofInputStream());
 		try (InputStream stream = response.body()) {
 			if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode());
