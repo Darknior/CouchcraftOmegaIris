@@ -20,6 +20,7 @@
 		"LevelExtractorMixin",
 		"IrisViewReloadMixin",
 		"PhysicsOceanMixin",
+		"PhysicsFftLimitsMixin",
 		"SodiumBuilderMixin",
 		"SodiumQueueMixin",
 		"SodiumUploadMixin",
