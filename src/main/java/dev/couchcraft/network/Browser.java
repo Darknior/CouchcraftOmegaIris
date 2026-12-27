@@ -182,7 +182,7 @@ final class Browser extends Screen {
 		};
 		return (language.isEmpty() || entry.languages().contains(language))
 			&& (country.isEmpty() || country.equals(entry.country())) && game
-			&& (!compatible || entry.compatible() || s.state() == ServerData.State.SUCCESSFUL);
+			&& (!compatible || entry.compatible() || s.state() == ServerData.State.SUCCESSFUL || ServerProtocols.supports(s));
 	}
 
 	private Component option(String code, boolean region) {
@@ -300,6 +300,7 @@ final class Browser extends Screen {
 	private void connect(ServerData s) {
 		if (!minecraft.allowsMultiplayer() || !ServerAddress.isValidAddress(s.ip)) return;
 		if (!lan) {
+			var ping = s;
 			if (packs == Packs.ASK) {
 				// Vanilla only saves prompt decisions for entries already in servers.dat.
 				var known = favorites.get(s.ip);
@@ -313,6 +314,7 @@ final class Browser extends Screen {
 				s.setResourcePackStatus(packs == Packs.AUTO ? ServerData.ServerPackStatus.ENABLED
 					: ServerData.ServerPackStatus.DISABLED);
 			}
+			s = ServerProtocols.forConnection(ping, s);
 		}
 		ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(s.ip), s, false, null);
 	}
@@ -358,7 +360,8 @@ final class Browser extends Screen {
 		String players = s.players == null ? "" : s.players.online()+"/"+s.players.max()+"   ";
 		String state = switch (s.state()) {
 			case SUCCESSFUL -> "§aOK  " + players + s.ping + " ms";
-			case INCOMPATIBLE -> "§c" + text("mismatch").getString() + " " + s.version.getString();
+			case INCOMPATIBLE -> ServerProtocols.supports(s) ? "§eViaFabricPlus · " + s.version.getString()
+				: "§c" + text("mismatch").getString() + " " + s.version.getString();
 			case UNREACHABLE -> "§7" + text("unknown").getString();
 			default -> "…";
 		};
