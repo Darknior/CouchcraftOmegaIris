@@ -68,7 +68,7 @@ public final class TravelInventory {
         long minutes=(info.ticks+(info.since==0?0:(System.nanoTime()-info.since)/50000000L))/1200;
         return minutes==0?"< 1 min":minutes/60+" h "+minutes%60+" min";
     }
-    public static String summary(UUID id){return "Niv. "+progress(id).level+" · "+duration(id);}
+    public static String summary(UUID id){return net.minecraft.network.chat.Component.translatable("couchcraft.party.level",progress(id).level).getString()+" · "+duration(id);}
     private static Path file(UUID id){return ROOT.resolve(id+".dat");}
 
     private static CompoundTag snapshot(ServerPlayer p){

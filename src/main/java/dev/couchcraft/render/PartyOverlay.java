@@ -14,7 +14,7 @@ public final class PartyOverlay {
     private int height;
     private static net.minecraft.world.entity.player.PlayerSkin skin(PlayerContext c){
         if(c.player()!=null)return c.player().getSkin();
-        return Looks.skin(c.profileId,Looks.index(c.profileId));
+        return Looks.skin(c.localId(),Looks.index(c.localId()));
     }
     public void draw(GuiGraphicsExtractor g,Minecraft mc){
         int w=Math.min(210,g.guiWidth()/2-5),h=Math.min(112,(g.guiHeight()-40)/2);
@@ -27,7 +27,7 @@ public final class PartyOverlay {
             index++;
             g.fill(x,y,x+w,y+h,0xf00c1724);
             g.fill(x,y,x+w,y+2,c.color());
-            if(models[c.slot]==null)models[c.slot]=new dev.couchcraft.gui.AvatarWidget(43,h-6,()->skin(c),()->Looks.mask(c.profileId,Looks.defaults()));
+            if(models[c.slot]==null)models[c.slot]=new dev.couchcraft.gui.AvatarWidget(43,h-6,()->skin(c),()->Looks.mask(c.localId(),Looks.defaults()));
             var model=models[c.slot];
             model.setPosition(x+6,y+3);
             model.extractRenderState(g);
@@ -35,7 +35,7 @@ public final class PartyOverlay {
             int textOffset=43+6+Math.min(14,Math.max(8,w/14));
             var player=c.player();
             String[] lines={"J"+(c.slot+1)+" · "+c.name,c.pad==null?"Clavier":c.pad.name(),
-                player==null?"Connexion…":"Niv. "+player.experienceLevel+" · "+TravelInventory.duration(c.profileId),
+                player==null?"Connexion…":"Niv. "+player.experienceLevel+" · "+TravelInventory.duration(c.localId()),
                 player==null?"":"Vie "+(int)Math.ceil(player.getHealth())+" · Armure "+player.getArmorValue()};
             for(int j=0;j<4;j++)g.text(mc.font,mc.font.plainSubstrByWidth(lines[j],w-textOffset-5),x+textOffset,t+j*11,j==0?c.color():j==2?0xff94efce:-1,false);
         }

@@ -14,7 +14,7 @@ abstract class AvatarOptionsMixin {
     private ClientInformation couchcraft$personalize(ClientInformation info) {
         var owner=Couch.current();
         if(owner==null) return info;
-        var id=owner.profileId;
+        var id=owner.localId();
         int mask=Looks.mask(id,info.modelCustomisation());
         var hand=Looks.hand(id,info.mainHand());
         if(mask==info.modelCustomisation() && hand==info.mainHand()) return info;

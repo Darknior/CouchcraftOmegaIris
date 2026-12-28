@@ -26,7 +26,7 @@ public final class ActionWheel {
         Action(String label, Item item){this.label=label;icon=item;}
         void run(Minecraft mc,PlayerContext c){
             var o=mc.options;
-            if(this==AVATAR){mc.gui.setScreen(new LookScreen(null,c.profileId));return;}
+            if(this==AVATAR){mc.gui.setScreen(new LookScreen(null,c.localId()));return;}
             if(this==COOP){mc.gui.setScreen(new CouchScreen(new net.minecraft.client.gui.screens.PauseScreen(true)));return;}
             if(this==STATS){mc.gui.setScreen(new net.minecraft.client.gui.screens.achievement.StatsScreen(null,mc.player.getStats()));return;}
             if(this==PHOTO){Screenshot.grab(mc,false);return;}
@@ -65,8 +65,8 @@ public final class ActionWheel {
         if(pad!=owner)cancel();
         if(pad.pressed(Gamepad.DPAD_LEFT)){
             owner=pad;page=0;
-            if(!c.profileId.equals(profile)){
-                profile=c.profileId;
+            if(!c.localId().equals(profile)){
+                profile=c.localId();
                 var defaults=Action.values();
                 for(int i=0;i<slots.length;i++){
                     try{slots[i]=Action.valueOf(Looks.get(profile,"slot"+i,defaults[i].name()));}

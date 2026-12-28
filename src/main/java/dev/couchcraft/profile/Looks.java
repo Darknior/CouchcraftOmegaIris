@@ -78,14 +78,14 @@ public final class Looks {
         if (!Couch.ready()) return fallback;
         for(var c:Couch.contexts()) {
             if(c.profileId.equals(id) || c.player()!=null && c.player().getUUID().equals(id)) {
-                int n=index(c.profileId);
+                int n=index(c.localId());
                 if(n>=0) {
-                    var local=skin(c.profileId,n);
+                    var local=skin(c.localId(),n);
                     if(id.equals(c.profileId) && fallback.cape()!=null)
                         return PlayerSkin.insecure(local.body(),fallback.cape(),fallback.elytra(),local.model());
                     return local;
                 }
-                if(c.primary && !c.profileId.equals(id)) return DefaultPlayerSkin.get(c.profileId);
+                if(!c.localId().equals(id)) return DefaultPlayerSkin.get(c.localId());
             }
         }
         return fallback;

@@ -8,6 +8,8 @@ import dev.couchcraft.profile.Profiles;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import dev.couchcraft.net.GuestConnector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,13 +32,29 @@ public final class PartyScreen extends Screen {
 
     private Profile host;
     private boolean solo;
+    private ServerData target;
+    private record NetworkParty(ServerData target,Profile leader) {}
+    private static volatile NetworkParty pending;
+
+    public PartyScreen network(ServerData server) {
+        target=server;
+        solo=!"0".equals(Minecraft.getInstance().getUser().getAccessToken());
+        return this;
+    }
+    public static Profile leader(ServerData server) {
+        var party=pending;
+        return party!=null && party.target==server?party.leader:null;
+    }
+    private static Component text(String key){
+        return Component.translatable("couchcraft.party."+key);
+    }
     public PartyScreen solo(){solo=true;return this;}
     private static Gamepad editor;
     private static Screen editing;
     private final net.minecraft.client.gui.components.PlayerSkinWidget[] models=new net.minecraft.client.gui.components.PlayerSkinWidget[4];
 
     public static void reset() {
-        queued.clear(); editor=null; editing=null;
+        pending=null; queued.clear(); editor=null; editing=null;
         dev.couchcraft.profile.TravelInventory.host=null;
         if (Couch.ready()) {
             var c=Couch.primary();
@@ -61,7 +79,7 @@ public final class PartyScreen extends Screen {
     private void edit(int i, Gamepad pad,boolean create) {
         editor=pad;
         if(pad!=null)pad.consumeAll();
-        editing=create?new NameEntryScreen(this,Component.literal("Nouveau personnage · J"+(i+1)),
+        editing=create?new NameEntryScreen(this,Component.translatable("couchcraft.profiles.new_title").append(" · "+(i+1)),
             Profiles.suggestName(),null,name->{select(i,Profiles.create(name));minecraft.gui.setScreen(this);},null)
             :new LookScreen(this,id(i));
         minecraft.gui.setScreen(editing);
@@ -81,7 +99,15 @@ public final class PartyScreen extends Screen {
 
     public static void joinReady(Minecraft mc) {
         if (queued.isEmpty() || mc.player == null || mc.gui.screen() != null) return;
-        if (!mc.hasSingleplayerServer()) { reset(); return; }
+        if (pending!=null) {
+            if (mc.getConnection()==null) return;
+            if (mc.getConnection().getServerData()!=pending.target || GuestConnector.lanTarget(mc)==null) {
+                queued.clear();
+                pending=null;
+                mc.player.sendSystemMessage(text("unavailable"));
+                return;
+            }
+        } else if (!mc.hasSingleplayerServer()) { queued.clear(); return; }
         if (!Couch.canAddGuest(mc) || Couch.contexts().stream().anyMatch(c -> c.player() == null || c.gui.screen() instanceof net.minecraft.client.gui.screens.LevelLoadingScreen)) return;
         Seat seat = queued.removeFirst();
         if (seat.pad.isConnected() && seat.pad.owner() == null && !Profiles.inUse(seat.profile))
@@ -98,10 +124,11 @@ public final class PartyScreen extends Screen {
                 ()->dev.couchcraft.profile.Looks.mask(id(seat),dev.couchcraft.profile.Looks.defaults()));
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.back"),b->onClose()).bounds(x-149,y,65,20).build());
-        addRenderableWidget(Button.builder(Component.literal("+ Profil"),b->edit(0,Couch.primary().pad,true)).bounds(x-81,y,65,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Avatar"),b->edit(0,Couch.primary().pad,false)).bounds(x-13,y,59,20).build());
-        addRenderableWidget(Button.builder(Component.translatable("couchcraft.party.worlds"),b->{
-            dev.couchcraft.profile.TravelInventory.host=host;
+        addRenderableWidget(Button.builder(text("add"),b->edit(0,Couch.primary().pad,true)).bounds(x-81,y,65,20).build());
+        addRenderableWidget(Button.builder(text("avatar"),b->edit(0,Couch.primary().pad,false)).bounds(x-13,y,59,20).build());
+        addRenderableWidget(Button.builder(text(target==null?"worlds":"connect"),b->{
+            pending=target==null?null:new NetworkParty(target,host);
+            dev.couchcraft.profile.TravelInventory.host=target==null?host:null;
             if(host!=null){
                 var c=Couch.primary();
                 c.profile=host;c.name=host.name();c.profileId=host.id();
@@ -129,7 +156,7 @@ public final class PartyScreen extends Screen {
                     if(p==null){
                         editor=pad;
         if(pad!=null)pad.consumeAll();
-                        editing=new NameEntryScreen(this,Component.literal("Nouveau personnage"),Profiles.suggestName(),null,
+                        editing=new NameEntryScreen(this,Component.translatable("couchcraft.profiles.new_title"),Profiles.suggestName(),null,
                             name->{seats.add(new Seat(pad,Profiles.create(name)));minecraft.gui.setScreen(this);},null);
                         minecraft.gui.setScreen(editing);return;
                     }
@@ -154,20 +181,21 @@ public final class PartyScreen extends Screen {
             if(solo){if(i>0)break;x=(width-w)/2;y=(height-h)/2-12;}
             g.fill(x,y,x+w,y+h,0xe0121923);
             g.fill(x,y,x+w,y+12,COLORS[i]);
-            g.text(font,"J"+(i+1),x+4,y+2,-1,false);
+            g.text(font,Component.translatable("couchcraft.party.player",i+1).getString(),x+4,y+2,-1,false);
             if(i>seats.size()){
-                g.centeredText(font,"Press A",x+w/2,y+h/2,0xff85ffc4);continue;
+                g.centeredText(font,text("press"),x+w/2,y+h/2,0xff85ffc4);continue;
             }
             var pad=i==0?Couch.primary().pad:seats.get(i-1).pad;
             var p=profile(i);
             String name=p==null?minecraft.getUser().getName():p.name();
             models[i].setPosition(x+1,y+13);models[i].extractRenderState(g);
             g.centeredText(font,"‹ "+name+" ›",x+w/2+20,y+h/2-10,-1);
-            String device=pad==null?"Clavier":Gamepads.number(pad)+" · "+pad.name();
+            String device=pad==null?text("keyboard").getString():Gamepads.number(pad)+" · "+pad.name();
             g.centeredText(font,font.plainSubstrByWidth(device,w-50),x+w/2+20,y+h/2+2,0xffb4cfdf);
             String progress=dev.couchcraft.profile.TravelInventory.summary(id(i));
             g.centeredText(font,font.plainSubstrByWidth(progress,w-50),x+w/2+20,y+h/2+14,0xff85ffc4);
         }
-        g.centeredText(font,solo?"← → Profil   X Créer   Y Avatar   B Retour":"A Rejoindre   ← → Profil   X Créer   Y Avatar   B Retour",width/2,height-41,-1);
+        if(target!=null && solo)g.centeredText(font,text("unavailable"),width/2,height-54,0xffffd182);
+        g.centeredText(font,text(solo?"singleHint":"groupHint"),width/2,height-41,-1);
     }
 }

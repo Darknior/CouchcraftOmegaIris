@@ -57,7 +57,7 @@ public abstract class GuiMixin {
             var owner=Couch.current();
             if(owner==null || owner.player()==null)
                 return new dev.couchcraft.gui.AvatarProfiles(gui.screen());
-            return new dev.couchcraft.gui.LookScreen(gui.screen(),owner.profileId);
+            return new dev.couchcraft.gui.LookScreen(gui.screen(),owner.localId());
         }
         return NetworkPlay.route(screen);
     }
