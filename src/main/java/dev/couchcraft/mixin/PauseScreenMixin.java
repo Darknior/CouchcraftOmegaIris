@@ -29,6 +29,8 @@ public abstract class PauseScreenMixin extends Screen {
 	private void couchcraft$addCouchButton(final CallbackInfo ci, @Local final GridLayout.RowHelper helper) {
 		var server = minecraft.getSingleplayerServer();
 		boolean host = server != null && !Couch.isGuestActive() && minecraft.allowsMultiplayer();
+		helper.addChild(Button.builder(Component.literal("Personnaliser mon personnage"), b ->
+			minecraft.gui.setScreen(new dev.couchcraft.gui.LookScreen(this, Couch.current().profileId))).width(204).build(),2);
 		helper.addChild(
 			Button.builder(
 					Component.translatableWithFallback("couchcraft.screen.open", "Couch Co-op…"),
