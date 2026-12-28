@@ -2,6 +2,8 @@ package dev.couchcraft.profile;
 
 import dev.couchcraft.context.Couch;
 import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.HumanoidArm;
 import java.nio.file.*;
 import java.io.IOException;
 import net.fabricmc.loader.api.FabricLoader;
@@ -22,16 +24,49 @@ public final class Looks {
         return prefs.getProperty(id+"."+key,fallback);
     }
     public static void set(UUID id,String key,String value) {
-        prefs.setProperty(id+"."+key,value);
+        save(id,Map.of(key,value));
+    }
+    public static boolean save(UUID id,Map<String,String> values) {
+        Properties next=new Properties();
+        next.putAll(prefs);
+        values.forEach((key,value)->next.setProperty(id+"."+key,value));
         try {
             var temp = Files.createTempFile(path.getParent(),"cc-",".tmp");
-            try (var out=Files.newOutputStream(temp)) { prefs.store(out,"Local co-op"); }
+            try (var out=Files.newOutputStream(temp)) { next.store(out,"Local co-op"); }
             Files.move(temp,path,StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) { com.mojang.logging.LogUtils.getLogger().warn("Saving local preferences",e); }
+            prefs.putAll(next);
+            return true;
+        } catch (IOException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Saving local preferences",e);
+            return false;
+        }
+    }
+    public static int defaults() {
+        int result=0;
+        for(var part:PlayerModelPart.values())
+            if(Minecraft.getInstance().options.isModelPartEnabled(part)) result|=part.getMask();
+        return result;
+    }
+    public static int mask(UUID id,int fallback) {
+        try {
+            int value=Integer.parseInt(get(id,"layers",String.valueOf(fallback)));
+            return value>=0 && value<=127?value:fallback;
+        } catch(NumberFormatException e){return fallback;}
+    }
+    public static HumanoidArm hand(UUID id,HumanoidArm fallback) {
+        try {return HumanoidArm.valueOf(get(id,"hand",fallback.name()));}
+        catch(IllegalArgumentException e){return fallback;}
     }
     public static int index(UUID id) {
-        try { return Integer.parseInt(get(id,"look","-1")); }
+        try { int n=Integer.parseInt(get(id,"look","-1")); return n>=0 && n<skins.length?n:-1; }
         catch (NumberFormatException e) { return -1; }
+    }
+    private static java.util.function.Supplier<PlayerSkin> account;
+    public static PlayerSkin preview(UUID id,int n) {
+        var mc=Minecraft.getInstance();
+        if(n>=0 || !id.equals(mc.getUser().getProfileId())) return skin(id,n);
+        if(account==null) account=mc.getSkinManager().createLookup(mc.getGameProfile(),false);
+        return account.get();
     }
     public static PlayerSkin skin(UUID id,int n) {
         if (n<0 || n>=skins.length) return DefaultPlayerSkin.get(id);
@@ -44,7 +79,12 @@ public final class Looks {
         for(var c:Couch.contexts()) {
             if(c.profileId.equals(id) || c.player()!=null && c.player().getUUID().equals(id)) {
                 int n=index(c.profileId);
-                if(n>=0) return skin(c.profileId,n);
+                if(n>=0) {
+                    var local=skin(c.profileId,n);
+                    if(id.equals(c.profileId) && fallback.cape()!=null)
+                        return PlayerSkin.insecure(local.body(),fallback.cape(),fallback.elytra(),local.model());
+                    return local;
+                }
                 if(c.primary && !c.profileId.equals(id)) return DefaultPlayerSkin.get(c.profileId);
             }
         }

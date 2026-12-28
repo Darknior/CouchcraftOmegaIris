@@ -93,8 +93,9 @@ public final class PartyScreen extends Screen {
         int x=width/2,y=height-24;
         for(int i=0;i<4;i++){
             int seat=i;
-            models[i]=new net.minecraft.client.gui.components.PlayerSkinWidget(44,Math.max(34,h()-16),
-                minecraft.getEntityModels(),()->dev.couchcraft.profile.Looks.skin(id(seat),dev.couchcraft.profile.Looks.index(id(seat))));
+            models[i]=new AvatarWidget(44,Math.max(34,h()-16),
+                ()->dev.couchcraft.profile.Looks.preview(id(seat),dev.couchcraft.profile.Looks.index(id(seat))),
+                ()->dev.couchcraft.profile.Looks.mask(id(seat),dev.couchcraft.profile.Looks.defaults()));
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.back"),b->onClose()).bounds(x-149,y,65,20).build());
         addRenderableWidget(Button.builder(Component.literal("+ Profil"),b->edit(0,Couch.primary().pad,true)).bounds(x-81,y,65,20).build());

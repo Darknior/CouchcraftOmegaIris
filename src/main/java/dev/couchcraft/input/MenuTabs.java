@@ -10,6 +10,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 /** Use vanilla selection callbacks, including recipe filters and server advancement notifications. */
 public final class MenuTabs {
     public static void move(Screen screen,int step){
+        if(screen instanceof dev.couchcraft.gui.AvatarProfiles profiles){profiles.cycle(step);return;}
+        if(screen instanceof dev.couchcraft.gui.LookScreen editor){editor.turn(step);return;}
         if(screen instanceof Progress a){
             var tabs=new ArrayList<>(a.couchcraft$tabs().values());
             if(tabs.isEmpty())return;

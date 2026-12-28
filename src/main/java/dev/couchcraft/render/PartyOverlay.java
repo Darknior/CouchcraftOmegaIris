@@ -27,7 +27,7 @@ public final class PartyOverlay {
             index++;
             g.fill(x,y,x+w,y+h,0xf00c1724);
             g.fill(x,y,x+w,y+2,c.color());
-            if(models[c.slot]==null)models[c.slot]=new PlayerSkinWidget(43,h-6,mc.getEntityModels(),()->skin(c));
+            if(models[c.slot]==null)models[c.slot]=new dev.couchcraft.gui.AvatarWidget(43,h-6,()->skin(c),()->Looks.mask(c.profileId,Looks.defaults()));
             var model=models[c.slot];
             model.setPosition(x+6,y+3);
             model.extractRenderState(g);

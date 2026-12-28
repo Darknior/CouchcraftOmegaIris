@@ -6,6 +6,8 @@
 		"PatrixAtlasMixin",
         "StaticMipMixin",
 		"LocalLookMixin",
+		"AvatarOptionsMixin",
+		"SkinModels",
         "TabAccess$Inventory",
         "TabAccess$Book",
         "TabAccess$Progress",
