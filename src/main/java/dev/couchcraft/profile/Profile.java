@@ -6,8 +6,8 @@ import net.minecraft.client.Options;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A couch guest's identity. The {@link #id} is fixed for the life of the profile, and it is what the world saves the
- * player's inventory, XP, advancements and spawn under, so renaming a profile keeps all of that.
+ * A couch guest's identity. The {@link #id} is fixed for the life of the profile, and it links the
+ * local inventory and XP across worlds. Advancements and spawn remain per world.
  */
 public final class Profile {
 	final UUID id;

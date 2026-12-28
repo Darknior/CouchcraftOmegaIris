@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.*;
 public final class Looks {
     private static final Properties prefs = new Properties();
     private static final Path path = FabricLoader.getInstance().getConfigDir().resolve("couchcraft-local.properties");
-    private static final PlayerSkin[] skins = new PlayerSkin[384];
+    private static final PlayerSkin[] skins = new PlayerSkin[1536];
     static {
         if (Files.exists(path)) try (var in=Files.newInputStream(path)) { prefs.load(in); }
         catch (IOException | IllegalArgumentException e) { com.mojang.logging.LogUtils.getLogger().warn("Local preferences",e); }

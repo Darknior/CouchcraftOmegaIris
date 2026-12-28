@@ -55,10 +55,10 @@ public final class ActionWheel {
     private Gamepad owner;
     private int choice=-1,page;
     private boolean edited;
-    private static final double STEP=Math.PI/4;
-    static int sector(float x,float y){
+    static int nextPage(int page,int step){return Math.floorMod(page+step,3);}
+    static int sector(float x,float y,int count){
         if(x*x+y*y<.16f)return -1;
-        return Math.floorMod((int)Math.round(Math.atan2(x,-y)/STEP),8);
+        return Math.floorMod((int)Math.round(Math.atan2(x,-y)*count/(2*Math.PI)),count);
     }
     public void cancel(){owner=null;choice=-1;edited=false;}
     boolean update(Gamepad pad,Minecraft mc,PlayerContext c){
@@ -79,13 +79,17 @@ public final class ActionWheel {
             cancel();return !pad.held(Gamepad.START);
         }
         if(!pad.held(Gamepad.DPAD_LEFT)){
-            if(!edited && choice>=0 && pad.released(Gamepad.DPAD_LEFT))slots[8*page+choice].run(mc,c);
+            if(!edited && choice>=0 && pad.released(Gamepad.DPAD_LEFT)){
+                if(page==0)mc.player.getInventory().setSelectedSlot(choice);
+                else slots[8*(page-1)+choice].run(mc,c);
+            }
             cancel();
         }else{
-            if(pad.pressed(Gamepad.RB)||pad.pressed(Gamepad.LB))page=1-page;
-            choice=sector(pad.rightX(),pad.rightY());
-            if(choice>=0 && (pad.pressed(Gamepad.Y)||pad.pressed(Gamepad.X))){
-                int idx=page*8+choice;
+            if(pad.pressed(Gamepad.LB))page=nextPage(page,1);
+            else if(pad.pressed(Gamepad.RB))page=nextPage(page,-1);
+            choice=sector(pad.rightX(),pad.rightY(),page==0?9:8);
+            if(page!=0 && choice>=0 && (pad.pressed(Gamepad.Y)||pad.pressed(Gamepad.X))){
+                int idx=(page-1)*8+choice;
                 var actions=Action.values();
                 slots[idx]=actions[Math.floorMod(slots[idx].ordinal()+(pad.pressed(Gamepad.Y)?1:-1),actions.length)];
                 Looks.set(profile,"slot"+idx,slots[idx].name());
@@ -99,17 +103,28 @@ public final class ActionWheel {
         float scale=Math.min(g.guiWidth()/336f,g.guiHeight()/226f);
         g.pose().pushMatrix();g.pose().translate(g.guiWidth()/2f,g.guiHeight()/2f);g.pose().scale(scale);
         g.fill(-166,-111,166,-97,0xe0121923);
-        g.centeredText(mc.font,"Relâcher · Choisir    RB · Page    B · Annuler    X/Y · Modifier",0,-108,-1);
-        g.blit(GuiPipeline.TEXTURED,Identifier.fromNamespaceAndPath("couchcraft","textures/gui/wheel"+(choice+1)+".png"),-89,-93,0,0,178,178,178,178);
-        for(int i=0;i<8;i++){
-            int x=(int)Math.round(65*Math.sin(i*STEP)),y=-4-(int)Math.round(65*Math.cos(i*STEP));
-            var action=slots[page*8+i];
-            if(action==Action.EMPTY)g.centeredText(mc.font,"+",x,y-4,-1);
-            else {g.pose().pushMatrix();g.pose().translate(x,y);g.pose().scale(1.42f);g.item(new ItemStack(action.icon),-8,-8);g.pose().popMatrix();}
+        boolean hot=page==0;
+        int count=hot?9:8;
+        var inv=mc.player.getInventory();
+        g.centeredText(mc.font,hot?"Relâcher · Équiper    LB/RB · Page    B · Annuler":"LB/RB · Page   B · Annuler   X/Y · Modifier   Relâcher · OK",0,-108,-1);
+        g.blit(GuiPipeline.TEXTURED,Identifier.fromNamespaceAndPath("couchcraft","textures/gui/"+(hot?"belt":"wheel")+(choice+1)+".png"),-89,-93,0,0,178,178,178,178);
+        for(int i=0;i<count;i++){
+            double angle=2*Math.PI*i/count;
+            int x=(int)Math.round(65*Math.sin(angle)),y=-4-(int)Math.round(65*Math.cos(angle));
+            var item=hot?inv.getItem(i):new ItemStack(slots[(page-1)*8+i].icon);
+            if(hot && i==inv.getSelectedSlot())g.fill(x-10,y+13,x+10,y+15,color|0xff000000);
+            if(item.isEmpty())g.centeredText(mc.font,hot?""+(i+1):"+",x,y-4,-1);
+            else {
+                g.pose().pushMatrix();g.pose().translate(x,y);g.pose().scale(1.42f);
+                g.item(item,-8,-8);
+                if(hot)g.itemDecorations(mc.font,item,-8,-8);
+                g.pose().popMatrix();
+            }
         }
-        g.centeredText(mc.font,"Page "+(page+1)+" / 2",0,-18,0xff93efce);
-        g.centeredText(mc.font,choice<0?"Stick droit":slots[page*8+choice].label,0,-5,-1);
-        g.centeredText(mc.font,edited?"Enregistré":"← Maintenir",0,8,0xffb0cbd9);
+        String label=choice<0?"Stick droit":hot?"Case "+(choice+1):slots[(page-1)*8+choice].label;
+        g.centeredText(mc.font,"Page "+(page+1)+" / 3",0,-18,0xff93efce);
+        g.centeredText(mc.font,label,0,-5,-1);
+        g.centeredText(mc.font,edited?"Enregistré":hot?"Barre rapide":"Raccourcis",0,8,0xffb0cbd9);
         g.pose().popMatrix();
     }
 }

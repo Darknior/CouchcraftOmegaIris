@@ -53,7 +53,8 @@ public final class PadController {
 	}
 
 	/** Gameplay key bindings driven by face buttons, sticks and triggers. */
-	public final ActionWheel wheel = new ActionWheel();
+	public dev.couchcraft.render.PartyOverlay partyOverlay;
+    public final ActionWheel wheel = new ActionWheel();
 	private static final Binding[] BINDINGS = Binding.values();
 
 	private enum Binding {
@@ -93,6 +94,14 @@ public final class PadController {
 		float dt = Math.clamp((now - this.lastFrameNanos) / 1.0E9F, 0.0F, 0.1F);
 		this.lastFrameNanos = now;
 		Gamepad pad = this.context.primary ? dev.couchcraft.gui.PartyScreen.driver(minecraft.gui.screen(), this.context.pad) : this.context.pad;
+		if(pad==null || !pad.held(Gamepad.BACK) || !dev.couchcraft.context.Couch.isSplit()) partyOverlay=null;
+        else if(minecraft.level!=null && dev.couchcraft.CouchConfig.get().showButtonMap && !pad.held(Gamepad.START)){
+            if(pad.pressed(Gamepad.LB)||pad.pressed(Gamepad.RB))
+                partyOverlay=partyOverlay==null?new dev.couchcraft.render.PartyOverlay():null;
+            wheel.cancel();
+            releaseWorldBindings(minecraft.options);
+            return;
+        }
 		if (pad == null) {
 			wheel.cancel();
 			this.releaseWorldBindings(minecraft.options);
@@ -213,6 +222,7 @@ public final class PadController {
 	// ---------------------------------------------------------------- in menus
 
 	private void menuFrame(final Minecraft minecraft, final Gamepad pad, final Screen screen, final float dt) {
+        if(pad.pressed(Gamepad.LB)!=pad.pressed(Gamepad.RB)) MenuTabs.move(screen,pad.pressed(Gamepad.RB)?1:-1);
 		Window window = minecraft.getWindow();
 		VirtualWindow.Frame frame = VirtualWindow.active();
 		double originX = frame == null ? 0.0 : frame.screenX();

@@ -71,15 +71,27 @@ public final class CouchHud {
 
 		context.controller.wheel.draw(graphics, minecraft, context.color());
 		if (context.pad != null && minecraft.level != null && CouchConfig.get().showButtonMap && context.pad.held(Gamepad.BACK)) {
-			 int left = graphics.guiWidth()/2 - Couch.contexts().size()*20;
-			 for (var entry : Couch.contexts()) {
-				var info = minecraft.getConnection() == null || entry.player()==null ? null : minecraft.getConnection().getPlayerInfo(entry.player().getUUID());
-				graphics.fill(left,1,left+39,12,0xe0121923);
-				graphics.fill(left,1,left+2,12,entry.color());
-				graphics.text(minecraft.font, "P"+(entry.slot+1)+" "+(info==null?"–":info.getLatency()+"ms"),left+4,2,-1,false);
-				left+=40;
-			 }
-			ButtonMap.draw(graphics, minecraft.font, minecraft.gui.screen() != null, context.pad);
+			 int count=Couch.contexts().size();
+            int cell=Math.min(113,(graphics.guiWidth()-4)/Math.max(1,count));
+            int left=(graphics.guiWidth()-cell*count)/2;
+            for(var entry:Couch.contexts()){
+                var info=minecraft.getConnection()==null||entry.player()==null?null:minecraft.getConnection().getPlayerInfo(entry.player().getUUID());
+                graphics.fill(left,1,left+cell-1,18,0xed121923);
+                var skin=info==null?dev.couchcraft.profile.Looks.skin(entry.profileId,dev.couchcraft.profile.Looks.index(entry.profileId)):info.getSkin();
+                net.minecraft.client.gui.components.PlayerFaceExtractor.extractRenderState(graphics,skin,left+2,3,12);
+                String name=minecraft.font.plainSubstrByWidth(entry.name,Math.max(1,cell-34));
+                graphics.text(minecraft.font,name,left+16,5,-1,false);
+                int ping=info==null?-1:info.getLatency();
+                int bars=ping<0?0:ping<80?4:ping<160?3:ping<300?2:1;
+                for(int k=0;k<4;k++){
+                    int x=left+cell-16+3*k;
+                    graphics.fill(x,13-k*3,x+2,15,k<bars?entry.color()|0xff000000:0xff495763);
+                }
+                left+=cell;
+            }
+            if(context.controller.partyOverlay!=null)context.controller.partyOverlay.draw(graphics,minecraft);
+            else ButtonMap.draw(graphics, minecraft.font, minecraft.gui.screen() != null, context.pad);
+            if(Couch.isSplit())graphics.centeredText(minecraft.font,context.controller.partyOverlay==null?"LB / RB · Joueurs":"LB / RB · Manette",graphics.guiWidth()/2,graphics.guiHeight()-10,-1);
 		}
 
 		if (minecraft.gui.screen() != null && context.controller.hasCursor() && (context.pad!=null || dev.couchcraft.gui.PartyScreen.editing(minecraft.gui.screen()))) {
