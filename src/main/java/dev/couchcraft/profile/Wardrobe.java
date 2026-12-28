@@ -46,9 +46,17 @@ public final class Wardrobe {
         int i=rng.nextInt(NAMES.length);
         return preset(i,rng.nextBoolean());
     }
-    public static int random(){
-        int code=VERSION;
-        for(int i=0;i<COUNT.length;i++)code=set(code,i,ThreadLocalRandom.current().nextInt(i==SKIN?12:COUNT[i]));
-        return code;
+    /** Per editor, so players never consume one another's choices. */
+    public static final class Variants {
+        private final java.util.ArrayList<Integer> remaining=new java.util.ArrayList<>();
+        public int next(int current){
+            if(remaining.isEmpty()){
+                for(int i=0;i<NAMES.length;i++)remaining.add(i);
+                java.util.Collections.shuffle(remaining);
+                if(remaining.getLast()==get(current,CUT))
+                    java.util.Collections.swap(remaining,0,remaining.size()-1);
+            }
+            return preset(remaining.removeLast(),ThreadLocalRandom.current().nextBoolean());
+        }
     }
 }

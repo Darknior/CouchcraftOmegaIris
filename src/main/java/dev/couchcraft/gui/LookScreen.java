@@ -32,6 +32,7 @@ public final class LookScreen extends Screen {
     private final Screen parent;
     private final String name;
     private int n,mask,tab,code;
+    private final Wardrobe.Variants variants=new Wardrobe.Variants();
     private HumanoidArm hand;
     private boolean error,back;
     private int x,y;
@@ -89,7 +90,11 @@ public final class LookScreen extends Screen {
         }
         if(tab==0){
             choice(0,CUT);choice(1,SKIN);choice(2,HAIR);choice(3,EYES);
-            button(tr("random"),103,124,193,()->update(Wardrobe.random()));
+            button(tr("random"),103,124,193,()->{
+                update(variants.next(code));
+                mask|=HAT.getMask()|JACKET.getMask()|LEFT_SLEEVE.getMask()|RIGHT_SLEEVE.getMask()
+                    |LEFT_PANTS_LEG.getMask()|RIGHT_PANTS_LEG.getMask();
+            });
         }else if(tab==1){
             choice(0,OUTFIT);choice(1,DYE);
             toggle(2,HAT);toggle(3,JACKET);toggle(4,CAPE);

@@ -29,6 +29,18 @@ public final class WardrobeTest {
                 throw new AssertionError("Invalid starter");
         }
         if(starts.size()!=18)throw new AssertionError("Missing starting models");
+        var deck=new Variants();
+        int current=preset(6,false);
+        for(int round=0;round<100;round++){
+            var seen=new HashSet<Integer>();
+            for(int j=0;j<NAMES.length;j++){
+                int next=deck.next(current);
+                int i=get(next,CUT);
+                if(i==get(current,CUT)||!seen.add(i)||next!=preset(i,get(next,BUILD)==1))
+                    throw new AssertionError("Repeated or incomplete outfit");
+                current=next;
+            }
+        }
         if(valid(-1)||valid(0)||valid(Integer.MAX_VALUE))throw new AssertionError();
     }
 }
