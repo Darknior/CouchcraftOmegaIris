@@ -44,6 +44,7 @@ public final class Couch {
 	private static final Logger LOGGER = LogUtils.getLogger();
 
 	private static final List<PlayerContext> CONTEXTS = new ArrayList<>();
+	private static final List<PlayerContext> VIEW = Collections.unmodifiableList(CONTEXTS);
 	private static final Map<Connection, PlayerContext> BY_CONNECTION = new IdentityHashMap<>();
 	private static final Set<Connection> GUEST_CONNECTIONS = Collections.newSetFromMap(new WeakHashMap<>());
 	/** Lower-case names of guests that are, or may still be, logged in. Read from the server thread. */
@@ -90,6 +91,8 @@ public final class Couch {
 		DevHarness.frame(minecraft);
 		dev.couchcraft.dev.BenchHarness.frame(minecraft);
 		Gamepads.poll();
+		dev.couchcraft.gui.PartyScreen.joinReady(minecraft);
+		if (minecraft.gui.screen() instanceof dev.couchcraft.gui.PartyScreen party) party.poll();
 		handleControllerJoins(minecraft);
 		handleKeyboardShortcuts(minecraft);
 		handleAutoGuests(minecraft);
@@ -112,6 +115,8 @@ public final class Couch {
 				minecraft.getFramerateLimitTracker().onInputReceived();
 			}
 
+			if (minecraft.gui.screen() instanceof dev.couchcraft.gui.PartyScreen
+                    || dev.couchcraft.gui.PartyScreen.reserved(pad)) continue;
 			if (pad.owner() != null) {
 				continue;
 			}
@@ -281,7 +286,7 @@ public final class Couch {
 	}
 
 	public static List<PlayerContext> contexts() {
-		return Collections.unmodifiableList(CONTEXTS);
+		return VIEW;
 	}
 
 	/** Makes {@code context} live on the singleton (and its viewport the window) until the scope closes. Nestable. */

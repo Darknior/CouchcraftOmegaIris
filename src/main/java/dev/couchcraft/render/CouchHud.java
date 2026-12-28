@@ -69,6 +69,7 @@ public final class CouchHud {
 			}
 		}
 
+		context.controller.wheel.draw(graphics, minecraft, context.color());
 		if (context.pad != null && minecraft.level != null && CouchConfig.get().showButtonMap && context.pad.held(Gamepad.BACK)) {
 			ButtonMap.draw(graphics, minecraft.font, minecraft.gui.screen() != null, context.pad);
 		}

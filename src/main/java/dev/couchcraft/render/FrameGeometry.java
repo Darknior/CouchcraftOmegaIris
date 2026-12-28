@@ -8,6 +8,8 @@ import net.minecraft.core.Direction;
 
 /** Only immutable model geometry crosses camera boundaries. */
 public final class FrameGeometry {
+    public static final boolean FULL_DETAIL = Boolean.getBoolean("couchcraft.fullFrames");
+    public static final boolean FIXED_CLOTH = Boolean.getBoolean("couchcraft.fixedCloth");
     private static final IdentityHashMap<ItemQuads, ItemQuads> CACHE = new IdentityHashMap<>();
     public static final ThreadLocal<Boolean> DISTANT = ThreadLocal.withInitial(() -> false);
 
