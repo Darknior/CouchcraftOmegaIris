@@ -29,14 +29,15 @@ public final class PartyOverlay {
             g.fill(x,y,x+w,y+2,c.color());
             if(models[c.slot]==null)models[c.slot]=new PlayerSkinWidget(43,h-6,mc.getEntityModels(),()->skin(c));
             var model=models[c.slot];
-            model.setPosition(x+1,y+3);
+            model.setPosition(x+6,y+3);
             model.extractRenderState(g);
             int t=y+h/2-20;
+            int textOffset=43+6+Math.min(14,Math.max(8,w/14));
             var player=c.player();
             String[] lines={"J"+(c.slot+1)+" · "+c.name,c.pad==null?"Clavier":c.pad.name(),
                 player==null?"Connexion…":"Niv. "+player.experienceLevel+" · "+TravelInventory.duration(c.profileId),
                 player==null?"":"Vie "+(int)Math.ceil(player.getHealth())+" · Armure "+player.getArmorValue()};
-            for(int j=0;j<4;j++)g.text(mc.font,mc.font.plainSubstrByWidth(lines[j],w-48),x+44,t+j*11,j==0?c.color():j==2?0xff94efce:-1,false);
+            for(int j=0;j<4;j++)g.text(mc.font,mc.font.plainSubstrByWidth(lines[j],w-textOffset-5),x+textOffset,t+j*11,j==0?c.color():j==2?0xff94efce:-1,false);
         }
     }
 }
