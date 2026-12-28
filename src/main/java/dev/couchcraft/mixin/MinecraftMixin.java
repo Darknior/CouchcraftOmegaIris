@@ -258,5 +258,6 @@ public abstract class MinecraftMixin {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void couchcraft$autoHost(CallbackInfo ci) {
 		NetworkPlay.tick((Minecraft)(Object)this);
+        dev.couchcraft.render.MipCache.tick();
 	}
 }
