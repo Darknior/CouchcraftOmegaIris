@@ -2,6 +2,9 @@ package dev.couchcraft.gui;
 
 import dev.couchcraft.mixin.SkinModels;
 import dev.couchcraft.profile.Looks;
+import dev.couchcraft.profile.AvatarTexture;
+import dev.couchcraft.profile.Wardrobe;
+import static dev.couchcraft.profile.Wardrobe.*;
 import dev.couchcraft.profile.Profiles;
 import java.util.Map;
 import java.util.UUID;
@@ -16,22 +19,19 @@ import static net.minecraft.world.entity.player.PlayerModelPart.*;
 
 public final class LookScreen extends Screen {
     private static String tr(String key){return Component.translatable("couchcraft.avatar."+key).getString();}
-    private final String[][] VALUES = {
-        {tr("sand"),tr("honey"),tr("copper"),tr("ebony")}, {tr("black"),tr("brown"),tr("blond"),tr("silver")},
-        {tr("blue"),tr("green"),tr("hazel"),tr("purple")}, {tr("ocean"),tr("red"),tr("jade"),tr("amber"),tr("plum"),tr("slate")},
-        {tr("jacket"),tr("overalls"),tr("sailor"),tr("explorer")}
+    private final String[] cuts={tr("short"),tr("long"),tr("leftSide"),tr("rightSide"),tr("bald")};
+    private final String[] outfits={tr("jacket"),tr("overalls"),tr("sailor"),tr("explorer")};
+    private final String[] tabs={tr("portrait"),tr("outfit"),tr("layers"),tr("model")};
+    private final String[][] colors={
+        {"reset","sand","honey","copper","ebony","ivory","cream","peach","clay","bronze","coffee","night","mint","sky","lilac","lime"},
+        {"reset","black","brown","blond","silver","ginger","red","gold","white","night","pink","purple","blue","mint","green","hazel"},
+        {"reset","blue","green","hazel","purple","red","black","silver","sky","jade","lime","gold","ginger","pink","lilac","white"},
+        {"reset","ocean","red","jade","amber","plum","slate","forest","black","white","brown","ginger","pink","mint","lime","sky"}
     };
-    private static final int[][] PALETTES={
-        {0xf2bc92,0xc78356,0x85513c,0x523128},{0x30222b,0x80412c,0xe6b653,0xc3c8d6},
-        {0x388db7,0x51865f,0x673c25,0x81548f},{0x2764b7,0xc73943,0x25866b,0xd18c28,0x734498,0x344454}
-    };
-    private static final int[] STEP={1,4,16,64,384};
-    private final String[] LABEL={tr("skin"),tr("hair"),tr("eyes"),tr("shade"),tr("outfit")};
-    private final String[] TABS={tr("portrait"),tr("outfit"),tr("layers")};
     private final UUID id;
     private final Screen parent;
     private final String name;
-    private int n,mask,tab;
+    private int n,mask,tab,code;
     private HumanoidArm hand;
     private boolean error,back;
     private int x,y;
@@ -44,17 +44,19 @@ public final class LookScreen extends Screen {
         this.parent=parent;
         name=Profiles.all().stream().filter(p->id.equals(p.id())).map(p->p.name()).findFirst()
             .orElse(mc.getUser().getName());
-        n=Looks.index(id);
+        n=Looks.index(id);code=AvatarTexture.editable(id,n);
         mask=Looks.mask(id,Looks.defaults());
         hand=Looks.hand(id,mc.options.mainHand().get());
     }
-    private int value(int i){return Math.max(0,n)/STEP[i]%VALUES[i].length;}
-    private void change(int i,int delta) {
-        int v=value(i);
-        n=Math.max(0,n)+(Math.floorMod(v+delta,VALUES[i].length)-v)*STEP[i];
+    private int value(int key){return Wardrobe.get(code,key);}
+    private void update(int next){code=next;n=next;}
+    private void change(int key,int delta){update(cycle(code,key,delta));}
+    private void base(int delta){
+        int next=Math.floorMod(value(CUT)+delta,NAMES.length);
+        update(preset(next,value(BUILD)==1));
     }
     public void turn(int step){
-        tab=Math.floorMod(tab+step,TABS.length);
+        tab=Math.floorMod(tab+step,tabs.length);
         rebuildWidgets();
     }
     private Button button(String text,int dx,int dy,int w,Runnable action) {
@@ -80,27 +82,30 @@ public final class LookScreen extends Screen {
         rotate();
         model.setPosition(x+4,y+15);
         addRenderableWidget(model);
-        for(int i=0;i<TABS.length;i++){
+        for(int i=0;i<tabs.length;i++){
             int k=i;
-            var b=button(TABS[i],103+i*65,16,63,()->turn(k-tab));
+            var b=button(tabs[i],103+i*49,16,47,()->turn(k-tab));
             b.active=i!=tab;
         }
         if(tab==0){
-            choice(0,0);choice(1,1);choice(2,2);
-            Runnable flip=()->hand=hand==HumanoidArm.RIGHT?HumanoidArm.LEFT:HumanoidArm.RIGHT;
-            row(3,flip,flip);
-            button(tr("random"),103,124,193,()->n=java.util.concurrent.ThreadLocalRandom.current().nextInt(1536));
+            choice(0,CUT);choice(1,SKIN);choice(2,HAIR);choice(3,EYES);
+            button(tr("random"),103,124,193,()->update(Wardrobe.random()));
         }else if(tab==1){
-            choice(0,4);choice(1,3);
+            choice(0,OUTFIT);choice(1,DYE);
             toggle(2,HAT);toggle(3,JACKET);toggle(4,CAPE);
-        }else{
+        }else if(tab==2){
             toggle(0,LEFT_SLEEVE);toggle(1,RIGHT_SLEEVE);
             toggle(2,LEFT_PANTS_LEG);toggle(3,RIGHT_PANTS_LEG);
             button(tr("show"),103,124,193,()->mask=127);
+        }else{
+            row(0,()->base(-1),()->base(1));
+            choice(1,BUILD);
+            Runnable flip=()->hand=hand==HumanoidArm.RIGHT?HumanoidArm.LEFT:HumanoidArm.RIGHT;
+            row(2,flip,flip);
         }
         button(tr("rotate"),5,133,89,()->{back=!back;rotate();});
         button(Component.translatable("gui.cancel").getString(),4,170,94,this::onClose);
-        button(tr("reset"),103,170,92,()->{n=-1;mask=Looks.defaults();hand=minecraft.options.mainHand().get();});
+        button(tr("reset"),103,170,92,()->{n=-1;code=AvatarTexture.editable(id,n);mask=Looks.defaults();hand=minecraft.options.mainHand().get();});
         button(tr("save"),200,170,96,this::save);
     }
     private void save(){
@@ -117,13 +122,33 @@ public final class LookScreen extends Screen {
         g.text(font,key,x+127,line,0xffdce6ef);
         g.text(font,value,x+272-font.width(value),line,0xff8bf0d0);
     }
-    private void style(GuiGraphicsExtractor g,int row,int key){
-        label(g,row,LABEL[key],n<0?tr("reset"):VALUES[key][value(key)]);
-        if(key<PALETTES.length && n>=0) {
-            int sx=x+168,sy=y+44+21*row;
-            for(int i=0;i<PALETTES[key].length;i++,sx+=9) {
-                if(value(key)==i)g.fill(sx-1,sy-1,sx+8,sy+8,-1);
-                g.fill(sx,sy,sx+7,sy+7,0xff000000|PALETTES[key][i]);
+    private static int palette(int page,int row){
+        if(page==0 && row>=1 && row<=3)return row-1;
+        return page==1 && row==1?DYE:-1;
+    }
+    @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean twice){
+        double u=event.x()-x-182,v=event.y()-y-39;
+        if(event.isLeftMouse() && u>=0 && u<88 && v>=0 && v<84 && v%21<19){
+            int field=palette(tab,(int)v/21);
+            if(field>=0){
+                update(Wardrobe.set(code,field,(int)u/11+(v%21>=9.5?8:0)));
+                return true;
+            }
+        }
+        return super.mouseClicked(event,twice);
+    }
+    private void swatches(GuiGraphicsExtractor g,int row,String key){
+        int field=palette(tab,row);
+        int sy=y+39+row*21;
+        g.text(font,tr(key),x+125,sy+1,-1);
+        g.text(font,tr(colors[field][value(field)]),x+125,sy+10,0xff8bf0d0);
+        for(int i=0;i<16;i++){
+            int left=x+183+i%8*11,top=sy+1+i/8*10;
+            if(value(field)==i)g.fill(left-1,top-1,left+10,top+8,-1);
+            g.fill(left,top,left+9,top+7,0xff000000|COLORS[field][i]);
+            if(i==0){
+                g.fill(left,top,left+5,top+4,0xffb4bcc7);
+                g.fill(left+5,top+4,left+9,top+7,0xffb4bcc7);
             }
         }
     }
@@ -136,20 +161,28 @@ public final class LookScreen extends Screen {
         for(int i=0;i<5;i++)g.fill(x+104,y+39+i*21,x+295,y+57+i*21,0xff1a2e3e);
         super.extractRenderState(g);
         g.centeredText(font,tr("title")+"  ·  "+name,width/2,y+2,-1);
-        int start=x+103+tab*65;
-        g.fill(start,y+33,start+63,y+35,0xff8bf0d0);
+        int start=x+103+tab*49;
+        g.fill(start,y+33,start+46,y+35,0xff8bf0d0);
         if(tab==0){
-            for(int i=0;i<3;i++)style(g,i,i);
-            label(g,3,tr("main"),hand==HumanoidArm.RIGHT?tr("right"):tr("left"));
+            int cut=value(CUT);
+            label(g,0,tr("cut"),cut<9?NAMES[cut]:cuts[cut-9]);
+            swatches(g,1,"skin");swatches(g,2,"hair");swatches(g,3,"eyes");
         }else if(tab==1){
-            style(g,0,4);style(g,1,3);
+            int outfit=value(OUTFIT);
+            label(g,0,tr("outfit"),outfit<9?NAMES[outfit]:outfits[outfit-9]);
+            swatches(g,1,"shade");
             layer(g,2,HAT);layer(g,3,JACKET);layer(g,4,CAPE);
-        }else{
+        }else if(tab==2){
             layer(g,0,LEFT_SLEEVE);layer(g,1,RIGHT_SLEEVE);
             layer(g,2,LEFT_PANTS_LEG);layer(g,3,RIGHT_PANTS_LEG);
+        }else{
+            int base=value(CUT);
+            label(g,0,tr("model"),base<9 && code==preset(base,value(BUILD)==1)?NAMES[base]:tr("custom"));
+            label(g,1,tr("arms"),tr(value(BUILD)==1?"slim":"wide"));
+            label(g,2,tr("main"),hand==HumanoidArm.RIGHT?tr("right"):tr("left"));
+            g.centeredText(font,tr("presetHint"),x+199,y+108,0xffced7de);
         }
         String hint=tab==1?"LB / RB   ·   "+tr("capeHint"):"LB / RB   ·   "+tr("tabs");
-        if(n<0 && tab!=2) hint=tr("local");
         g.centeredText(font,error?tr("failed"):hint,width/2,y+155,error?0xffff8777:0xffced7de);
     }
     @Override public void onClose(){minecraft.gui.setScreen(parent);}

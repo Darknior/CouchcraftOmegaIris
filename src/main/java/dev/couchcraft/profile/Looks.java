@@ -58,7 +58,7 @@ public final class Looks {
         catch(IllegalArgumentException e){return fallback;}
     }
     public static int index(UUID id) {
-        try { int n=Integer.parseInt(get(id,"look","-1")); return n>=0 && n<skins.length?n:-1; }
+        try { int n=Integer.parseInt(get(id,"look","-1")); return (n>=0 && n<skins.length)||Wardrobe.valid(n)?n:-1; }
         catch (NumberFormatException e) { return -1; }
     }
     private static java.util.function.Supplier<PlayerSkin> account;
@@ -69,6 +69,7 @@ public final class Looks {
         return account.get();
     }
     public static PlayerSkin skin(UUID id,int n) {
+        if(Wardrobe.valid(n))return AvatarTexture.resolve(n);
         if (n<0 || n>=skins.length) return DefaultPlayerSkin.get(id);
         if (skins[n]==null) skins[n]=PlayerSkin.insecure(new ClientAsset.ResourceTexture(
             Identifier.fromNamespaceAndPath("couchcraft","looks/p"+n)),null,null,PlayerModelType.WIDE);
