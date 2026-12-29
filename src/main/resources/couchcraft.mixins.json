@@ -3,6 +3,10 @@
 	"package": "dev.couchcraft.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"PatrixAtlasMixin",
+		"FrameDistanceMixin",
+		"FrameLayerMixin",
+		"BannerBudgetMixin",
 		"ClientCommonPacketListenerImplMixin",
 		"ClientConfigurationPacketListenerImplMixin",
 		"ClientHandshakePacketListenerImplMixin",
