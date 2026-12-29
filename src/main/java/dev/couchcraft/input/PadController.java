@@ -53,6 +53,9 @@ public final class PadController {
 	}
 
 	/** Gameplay key bindings driven by face buttons, sticks and triggers. */
+	public final HotbarWheel wheel = new HotbarWheel();
+	private static final Binding[] BINDINGS = Binding.values();
+
 	private enum Binding {
 		JUMP(Gamepad.A),
 		DROP(Gamepad.B),
@@ -93,6 +96,7 @@ public final class PadController {
 		this.lastFrameNanos = now;
 		Gamepad pad = this.context.pad;
 		if (pad == null) {
+			wheel.cancel();
 			this.releaseWorldBindings(minecraft.options);
 			return;
 		}
@@ -107,6 +111,7 @@ public final class PadController {
 
 		Screen screen = minecraft.gui.screen();
 		if (screen != null || minecraft.player == null) {
+			wheel.cancel();
 			this.releaseWorldBindings(minecraft.options);
 			if (screen != null) {
 				this.menuFrame(minecraft, pad, screen, dt);
@@ -141,7 +146,12 @@ public final class PadController {
 
 	private void worldFrame(final Minecraft minecraft, final Gamepad pad, final LocalPlayer player, final float dt) {
 		Options options = minecraft.options;
-		for (Binding binding : Binding.values()) {
+		if (!player.isSpectator() && wheel.update(pad, player.getInventory())) {
+			releaseWorldBindings(options);
+			return;
+		}
+		wheel.cancel();
+		for (Binding binding : BINDINGS) {
 			KeyMapping mapping = binding.mapping(options);
 			if (pad.pressed(binding.button)) {
 				mapping.setDown(true);
@@ -194,7 +204,7 @@ public final class PadController {
 	}
 
 	private void releaseWorldBindings(final Options options) {
-		for (Binding binding : Binding.values()) {
+		for (Binding binding : BINDINGS) {
 			if (this.holding[binding.ordinal()]) {
 				binding.mapping(options).setDown(false);
 				this.holding[binding.ordinal()] = false;

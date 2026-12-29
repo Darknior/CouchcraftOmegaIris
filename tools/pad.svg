@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 120 80">
+<defs>
+<linearGradient id="shell" x2="0" y2="1"><stop stop-color="#667180"/><stop offset=".52" stop-color="#354253"/><stop offset="1" stop-color="#19202e"/></linearGradient>
+<radialGradient id="stick"><stop stop-color="#151b24"/><stop offset=".78" stop-color="#303844"/><stop offset="1" stop-color="#667482"/></radialGradient>
+<pattern id="dots" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#060c16"/></pattern>
+<g id="grip"><path d="M17 28 Q5 47 7 68 Q12 83 25 65 L38 49Z" fill="url(#dots)"/>
+<path d="M22 14L24 5Q25 2 38 3L40 11 M17 18Q19 9 23 9L40 9L43 14" stroke="#0c121a" stroke-width="1.5" fill="#677384"/></g>
+<g id="disc"><circle r="11" fill="#0c111a" stroke="#738391"/><circle r="8" fill="url(#stick)" stroke="#141a20"/></g>
+</defs>
+<path d="M60 12C25 12 20 9 13 30Q-3 80 15 77C25 77 30 55 42 55H78C90 55 95 77 105 77Q123 80 107 30C100 9 95 12 60 12Z" fill="url(#shell)" stroke="#090e18" stroke-width="2"/>
+<use href="#grip"/><use href="#grip" transform="translate(120 0) scale(-1 1)"/>
+<use href="#disc" x="35" y="29"/><use href="#disc" x="77" y="47"/>
+<circle cx="45" cy="47" r="9" fill="#131924" stroke="#7b8698"/>
+<path d="M42 39H48V44H53V50H48V55H42V50H37V44H42Z" fill="#8f9aa8" stroke="#252f3d"/>
+<g fill="#111922" stroke="#8392a5" stroke-width=".6"><circle cx="89" cy="37" r="5"/><circle cx="97" cy="29" r="5"/><circle cx="81" cy="29" r="5"/><circle cx="89" cy="21" r="5"/><circle cx="60" cy="19" r="5"/><circle cx="54" cy="29" r="3.6"/><circle cx="66" cy="29" r="3.6"/></g>
+<path d="M57 18L60 16L63 18V21H57Z" fill="#9cf9dc"/><path d="M52 28h3v2h-3zM65 28h3m-3 1h3m-3 1h3" stroke="#fff" stroke-width=".65"/>
+<g font-family="DejaVu Sans" font-size="7" font-weight="bold" text-anchor="middle"><text x="89" y="39.5" fill="#7cee79">A</text><text x="97" y="31.5" fill="#ff6554">B</text><text x="81" y="31.5" fill="#67bbff">X</text><text x="89" y="23.5" fill="#ffda54">Y</text></g></svg>

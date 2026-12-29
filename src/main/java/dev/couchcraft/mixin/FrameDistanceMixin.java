@@ -17,6 +17,10 @@ abstract class FrameDistanceMixin {
         target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
     private void couchcraft$frame(ItemStackRenderState item, PoseStack pose, SubmitNodeCollector nodes,
             int light, int overlay, int outline, Operation<Void> original, ItemFrameRenderState frame) {
+        if (FrameGeometry.FULL_DETAIL) {
+            original.call(item, pose, nodes, light, overlay, outline);
+            return;
+        }
         var previous = FrameGeometry.DISTANT.get();
         FrameGeometry.DISTANT.set(frame.distanceToCameraSq >= 36);
         try {
