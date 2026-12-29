@@ -5,6 +5,10 @@
 	"client": [
 		"PatrixAtlasMixin",
 		"LocalLookMixin",
+        "TabAccess$Inventory",
+        "TabAccess$Book",
+        "TabAccess$Progress",
+        "InventoryProfileMixin",
 		"FrameDistanceMixin",
 		"FrameLayerMixin",
 		"BannerBudgetMixin",

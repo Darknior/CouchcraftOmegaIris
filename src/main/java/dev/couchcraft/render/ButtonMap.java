@@ -57,24 +57,24 @@ public final class ButtonMap {
 
 	/** A controller input a label can describe: where it sits on the picture, which input it reads, and its label colour. */
 	public enum Input {
-		A(Gamepad.A, 44, 18, 5, 5, 0xFF69DB7C),
-		B(Gamepad.B, 48, 14, 5, 5, 0xFFFF8787),
+		A(Gamepad.A, 45, 18, 5, 5, 0xFF69DB7C),
+		B(Gamepad.B, 49, 14, 5, 5, 0xFFFF8787),
 		X(Gamepad.X, 40, 14, 5, 5, 0xFF74C0FC),
-		Y(Gamepad.Y, 44, 10, 5, 5, 0xFFFFE066),
+		Y(Gamepad.Y, 45, 10, 5, 5, 0xFFFFE066),
 		LB(Gamepad.LB, 15, 6, 11, 4, 0xFFFFFFFF),
 		RB(Gamepad.RB, 45, 6, 11, 4, 0xFFFFFFFF),
-		LT(Gamepad.LT, 15, 2, 9, 3, 0xFFFFFFFF),
-		RT(Gamepad.RT, 45, 2, 9, 3, 0xFFFFFFFF),
-		L3(Gamepad.L3, 17, 14, 11, 11, 0xFFFFFFFF),
-		R3(Gamepad.R3, 38, 23, 11, 11, 0xFFFFFFFF),
-		BACK(Gamepad.BACK, 27, 14, 5, 3, 0xFFFFFFFF),
-		START(Gamepad.START, 33, 14, 5, 3, 0xFFFFFFFF),
-		DPAD_UP(Gamepad.DPAD_UP, 22, 21, 3, 3, 0xFFFFFFFF),
-		DPAD_DOWN(Gamepad.DPAD_DOWN, 22, 25, 3, 3, 0xFFFFFFFF),
-		DPAD_LEFT(Gamepad.DPAD_LEFT, 20, 23, 3, 3, 0xFFFFFFFF),
-		DPAD_RIGHT(Gamepad.DPAD_RIGHT, 24, 23, 3, 3, 0xFFFFFFFF),
-		LEFT_STICK(-1, 17, 14, 11, 11, 0xFFFFFFFF),
-		RIGHT_STICK(-1, 38, 23, 11, 11, 0xFFFFFFFF);
+		LT(Gamepad.LT, 15, 4, 9, 3, 0xFFFFFFFF),
+		RT(Gamepad.RT, 45, 4, 9, 3, 0xFFFFFFFF),
+		L3(Gamepad.L3, 14, 14, 11, 11, 0xFFFFFFFF),
+		R3(Gamepad.R3, 37, 23, 11, 11, 0xFFFFFFFF),
+		BACK(Gamepad.BACK, 26, 14, 5, 3, 0xFFFFFFFF),
+		START(Gamepad.START, 34, 14, 5, 3, 0xFFFFFFFF),
+		DPAD_UP(Gamepad.DPAD_UP, 22, 20, 3, 3, 0xFFFFFFFF),
+		DPAD_DOWN(Gamepad.DPAD_DOWN, 22, 26, 3, 3, 0xFFFFFFFF),
+		DPAD_LEFT(Gamepad.DPAD_LEFT, 19, 23, 3, 3, 0xFFFFFFFF),
+		DPAD_RIGHT(Gamepad.DPAD_RIGHT, 26, 23, 3, 3, 0xFFFFFFFF),
+		LEFT_STICK(-1, 14, 14, 11, 11, 0xFFFFFFFF),
+		RIGHT_STICK(-1, 37, 23, 11, 11, 0xFFFFFFFF);
 
 		private final int button;
 		private final int x;
@@ -137,8 +137,8 @@ public final class ButtonMap {
 		describe(Context.MENU, Input.X, builtIn("shift_click", "shift-click"));
 		describe(Context.MENU, Input.Y, builtIn("right_click", "right-click"));
 		describe(Context.MENU, Input.B, builtIn("close", "close"));
-		describe(Context.MENU, Input.LB, () -> CouchConfig.get().shoulderModifiers ? Component.translatableWithFallback("couchcraft.map.shift", "hold: Shift").getString() : null);
-		describe(Context.MENU, Input.RB, () -> CouchConfig.get().shoulderModifiers ? Component.translatableWithFallback("couchcraft.map.ctrl", "hold: Ctrl").getString() : null);
+        describe(Context.MENU, Input.LB, () -> "Onglet précédent");
+        describe(Context.MENU, Input.RB, () -> "Onglet suivant");
 		describe(Context.MENU, Input.DPAD_UP, builtIn("nudge", "nudge cursor"));
 		describe(Context.MENU, Input.DPAD_DOWN, builtIn("nudge", "nudge cursor"));
 		describe(Context.MENU, Input.DPAD_LEFT, builtIn("nudge", "nudge cursor"));
@@ -287,13 +287,13 @@ public final class ButtonMap {
 		int width = leftWidth + GAP + BODY_W + GAP + rightWidth;
 		int viewWidth = graphics.guiWidth();
 		int viewHeight = graphics.guiHeight();
-		float scale = Math.min(3.0F, Math.min((viewWidth - 8) / (float)(width + 12), (viewHeight - 22) / (float)(height + 12)));
+		float scale = Math.min(3.0F, Math.min((viewWidth - 8) / (float)(width + 12), (viewHeight - 38) / (float)(height + 12)));
 		if (scale < MIN_SCALE) {
 			return false;
 		}
 
 		graphics.pose().pushMatrix();
-		graphics.pose().translate(viewWidth / 2.0F, viewHeight / 2.0F);
+		graphics.pose().translate(viewWidth / 2.0F, viewHeight / 2.0F + 4);
 		graphics.pose().scale(scale);
 		int x0 = -width / 2;
 		int y0 = -height / 2;

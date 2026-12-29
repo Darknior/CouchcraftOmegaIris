@@ -29,12 +29,15 @@ public final class PartyScreen extends Screen {
     }
 
     private Profile host;
+    private boolean solo;
+    public PartyScreen solo(){solo=true;return this;}
     private static Gamepad editor;
     private static Screen editing;
     private final net.minecraft.client.gui.components.PlayerSkinWidget[] models=new net.minecraft.client.gui.components.PlayerSkinWidget[4];
 
     public static void reset() {
         queued.clear(); editor=null; editing=null;
+        dev.couchcraft.profile.TravelInventory.host=null;
         if (Couch.ready()) {
             var c=Couch.primary();
             c.profile=null;
@@ -97,6 +100,7 @@ public final class PartyScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("+ Profil"),b->edit(0,Couch.primary().pad,true)).bounds(x-81,y,65,20).build());
         addRenderableWidget(Button.builder(Component.literal("Avatar"),b->edit(0,Couch.primary().pad,false)).bounds(x-13,y,59,20).build());
         addRenderableWidget(Button.builder(Component.translatable("couchcraft.party.worlds"),b->{
+            dev.couchcraft.profile.TravelInventory.host=host;
             if(host!=null){
                 var c=Couch.primary();
                 c.profile=host;c.name=host.name();c.profileId=host.id();
@@ -114,6 +118,7 @@ public final class PartyScreen extends Screen {
         for(Gamepad pad:Gamepads.connected()){
             int i=0;
             if(pad!=Couch.primary().pad){
+                if(solo)continue;
                 if(pad.owner()!=null)continue;
                 for(i=1;i<=seats.size() && seats.get(i-1).pad!=pad;i++){}
                 if(i>seats.size()){
@@ -145,6 +150,7 @@ public final class PartyScreen extends Screen {
         int w=Math.min(232,width/2-7),h=h();
         for(int i=0;i<4;i++){
             int x=width/2+(i%2==0?-w-2:2),y=(height-72-2*h)/2+18+(i/2)*(h+3);
+            if(solo){if(i>0)break;x=(width-w)/2;y=(height-h)/2-12;}
             g.fill(x,y,x+w,y+h,0xe0121923);
             g.fill(x,y,x+w,y+12,COLORS[i]);
             g.text(font,"J"+(i+1),x+4,y+2,-1,false);
@@ -155,10 +161,12 @@ public final class PartyScreen extends Screen {
             var p=profile(i);
             String name=p==null?minecraft.getUser().getName():p.name();
             models[i].setPosition(x+1,y+13);models[i].extractRenderState(g);
-            g.centeredText(font,"‹ "+name+" ›",x+w/2+20,y+h/2-3,-1);
+            g.centeredText(font,"‹ "+name+" ›",x+w/2+20,y+h/2-10,-1);
             String device=pad==null?"Clavier":Gamepads.number(pad)+" · "+pad.name();
-            g.centeredText(font,font.plainSubstrByWidth(device,w-50),x+w/2+20,y+h/2+11,0xffb4cfdf);
+            g.centeredText(font,font.plainSubstrByWidth(device,w-50),x+w/2+20,y+h/2+2,0xffb4cfdf);
+            String progress=dev.couchcraft.profile.TravelInventory.summary(id(i));
+            g.centeredText(font,font.plainSubstrByWidth(progress,w-50),x+w/2+20,y+h/2+14,0xff85ffc4);
         }
-        g.centeredText(font,"A Rejoindre   ← → Profil   X Créer   Y Avatar   B Retour",width/2,height-41,-1);
+        g.centeredText(font,solo?"← → Profil   X Créer   Y Avatar   B Retour":"A Rejoindre   ← → Profil   X Créer   Y Avatar   B Retour",width/2,height-41,-1);
     }
 }
