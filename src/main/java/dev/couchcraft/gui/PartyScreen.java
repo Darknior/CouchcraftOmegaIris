@@ -28,7 +28,49 @@ public final class PartyScreen extends Screen {
         this.play = play;
     }
 
-    public static void reset() { queued.clear(); }
+    private Profile host;
+    private static Gamepad editor;
+    private static Screen editing;
+    private final net.minecraft.client.gui.components.PlayerSkinWidget[] models=new net.minecraft.client.gui.components.PlayerSkinWidget[4];
+
+    public static void reset() {
+        queued.clear(); editor=null; editing=null;
+        if (Couch.ready()) {
+            var c=Couch.primary();
+            c.profile=null;
+            c.name=Minecraft.getInstance().getUser().getName();
+            c.profileId=Minecraft.getInstance().getUser().getProfileId();
+        }
+    }
+    public static boolean editing(Screen screen){return editing!=null && editing==screen;}
+    public static Gamepad driver(Screen screen,Gamepad normal) {
+        return editing!=null && screen==editing && editor!=null && editor.isConnected()?editor:normal;
+    }
+    private Profile profile(int i){return i==0?host:seats.get(i-1).profile;}
+    private java.util.UUID id(int i){
+        var profile=profile(i);
+        return profile==null?minecraft.getUser().getProfileId():profile.id();
+    }
+    private void select(int i,Profile p){
+        if(i==0)host=p;
+        else seats.set(i-1,new Seat(seats.get(i-1).pad,p));
+    }
+    private void edit(int i, Gamepad pad,boolean create) {
+        editor=pad;
+        if(pad!=null)pad.consumeAll();
+        editing=create?new NameEntryScreen(this,Component.literal("Nouveau personnage · J"+(i+1)),
+            Profiles.suggestName(),null,name->{select(i,Profiles.create(name));minecraft.gui.setScreen(this);},null)
+            :new LookScreen(this,id(i));
+        minecraft.gui.setScreen(editing);
+    }
+    private void cycle(int i,int delta) {
+        var all=new ArrayList<>(Profiles.all());
+        if(i==0)all.add(0,null);
+        for(int j=1;j<=all.size();j++) {
+            var p=all.get(Math.floorMod(all.indexOf(profile(i))+delta*j,all.size()));
+            if(p==null||free(p)){select(i,p);break;}
+        }
+    }
     public static boolean reserved(Gamepad pad) {
         for (Seat s : queued) if (s.pad == pad) return true;
         return false;
@@ -44,64 +86,79 @@ public final class PartyScreen extends Screen {
     }
 
     @Override protected void init() {
-        int x = width/2, y = height-26;
-        addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> onClose()).bounds(x-125,y,120,20).build());
-        addRenderableWidget(Button.builder(Component.translatable("couchcraft.party.worlds"), b -> {
-            queued.clear();
-            queued.addAll(seats);
-            play.run();
-        }).bounds(x+5,y,120,20).build());
+        editor=null;editing=null;
+        int x=width/2,y=height-24;
+        for(int i=0;i<4;i++){
+            int seat=i;
+            models[i]=new net.minecraft.client.gui.components.PlayerSkinWidget(44,Math.max(34,h()-16),
+                minecraft.getEntityModels(),()->dev.couchcraft.profile.Looks.skin(id(seat),dev.couchcraft.profile.Looks.index(id(seat))));
+        }
+        addRenderableWidget(Button.builder(Component.translatable("gui.back"),b->onClose()).bounds(x-149,y,65,20).build());
+        addRenderableWidget(Button.builder(Component.literal("+ Profil"),b->edit(0,Couch.primary().pad,true)).bounds(x-81,y,65,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Avatar"),b->edit(0,Couch.primary().pad,false)).bounds(x-13,y,59,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("couchcraft.party.worlds"),b->{
+            if(host!=null){
+                var c=Couch.primary();
+                c.profile=host;c.name=host.name();c.profileId=host.id();
+            }
+            queued.clear();queued.addAll(seats);play.run();
+        }).bounds(x+49,y,100,20).build());
     }
 
-    @Override public void onClose() {
-        reset();
-        minecraft.gui.setScreen(parent);
+    @Override public void onClose(){reset();minecraft.gui.setScreen(parent);}
+    private boolean free(Profile p){
+        return p!=null && p!=host && !Profiles.inUse(p) && seats.stream().noneMatch(s->s.profile==p);
     }
-
-    private boolean free(Profile profile) {
-        return profile != null && !Profiles.inUse(profile) && seats.stream().noneMatch(s -> s.profile.equals(profile));
-    }
-
-    public void poll() {
-        seats.removeIf(s -> !s.pad.isConnected() || s.pad.owner()!=null);
-        for (Gamepad pad : Gamepads.connected()) {
-            if (pad.owner()!=null) continue;
-            Seat seat = seats.stream().filter(s -> s.pad==pad).findFirst().orElse(null);
-            if (seat == null) {
-                if (seats.size()==3 || !pad.pressed(Gamepad.A)) continue;
-                Profile profile = Profiles.suggestFor(pad.deviceKey());
-                if (!free(profile)) profile = Profiles.all().stream().filter(this::free).findFirst()
-                        .orElseGet(() -> Profiles.create(Profiles.suggestName()));
-                seats.add(new Seat(pad,profile));
-                pad.identify();
-            } else if (pad.pressed(Gamepad.B)) {
-                seats.remove(seat);
-            } else {
-                int dir = pad.pressed(Gamepad.DPAD_LEFT) ? -1 : pad.pressed(Gamepad.DPAD_RIGHT) ? 1 : 0;
-                if (dir == 0) continue;
-                var all = Profiles.all();
-                for (int i=1;i<all.size();i++) {
-                    var p = all.get(Math.floorMod(all.indexOf(seat.profile)+dir*i,all.size()));
-                    if (free(p)) { seats.set(seats.indexOf(seat),new Seat(pad,p)); break; }
+    public void poll(){
+        seats.removeIf(s->!s.pad.isConnected()||s.pad.owner()!=null);
+        for(Gamepad pad:Gamepads.connected()){
+            int i=0;
+            if(pad!=Couch.primary().pad){
+                if(pad.owner()!=null)continue;
+                for(i=1;i<=seats.size() && seats.get(i-1).pad!=pad;i++){}
+                if(i>seats.size()){
+                    if(i>3||!pad.pressed(Gamepad.A))continue;
+                    var p=Profiles.suggestFor(pad.deviceKey());
+                    if(!free(p))p=Profiles.all().stream().filter(this::free).findFirst().orElse(null);
+                    if(p==null){
+                        editor=pad;
+        if(pad!=null)pad.consumeAll();
+                        editing=new NameEntryScreen(this,Component.literal("Nouveau personnage"),Profiles.suggestName(),null,
+                            name->{seats.add(new Seat(pad,Profiles.create(name)));minecraft.gui.setScreen(this);},null);
+                        minecraft.gui.setScreen(editing);return;
+                    }
+                    seats.add(new Seat(pad,p));pad.identify();continue;
                 }
+                if(pad.pressed(Gamepad.B)){seats.remove(i-1);continue;}
+            }
+            if(pad.pressed(Gamepad.DPAD_LEFT))cycle(i,-1);
+            if(pad.pressed(Gamepad.DPAD_RIGHT))cycle(i,1);
+            if(pad.pressed(Gamepad.X)||pad.pressed(Gamepad.Y)){
+                edit(i,pad,pad.pressed(Gamepad.X));return;
             }
         }
     }
-
-    @Override public void extractRenderState(GuiGraphicsExtractor g) {
+    private int h(){return Math.min(110,(height-72)/2);}
+    @Override public void extractRenderState(GuiGraphicsExtractor g){
         super.extractRenderState(g);
-        g.centeredText(font,title,width/2,9,-1);
-        int w=Math.min(196,width/2-9), h=Math.min(78,(height-78)/2);
-        for (int i=0;i<4;i++) {
-            int x=width/2+(i%2==0?-w-2:2), y=height/2-h-9+(i/2)*(h+4);
-            var pad=i==0?Couch.primary().pad:i<=seats.size()?seats.get(i-1).pad:null;
+        g.centeredText(font,title,width/2,5,-1);
+        int w=Math.min(232,width/2-7),h=h();
+        for(int i=0;i<4;i++){
+            int x=width/2+(i%2==0?-w-2:2),y=(height-72-2*h)/2+18+(i/2)*(h+3);
             g.fill(x,y,x+w,y+h,0xe0121923);
-            g.fill(x,y,x+w,y+13,COLORS[i]);
-            String name=i==0?Couch.primary().name:i<=seats.size()?seats.get(i-1).profile.name():"—";
-            g.text(font,"P"+(i+1)+"   "+name,x+5,y+3,-1,false);
-            var device=pad!=null?pad.name():i==0?"⌨":"A  +";
-            g.centeredText(font,font.plainSubstrByWidth(device,w-8),x+w/2,y+h/2+2,0xffc7dae7);
+            g.fill(x,y,x+w,y+12,COLORS[i]);
+            g.text(font,"J"+(i+1),x+4,y+2,-1,false);
+            if(i>seats.size()){
+                g.centeredText(font,"Press A",x+w/2,y+h/2,0xff85ffc4);continue;
+            }
+            var pad=i==0?Couch.primary().pad:seats.get(i-1).pad;
+            var p=profile(i);
+            String name=p==null?minecraft.getUser().getName():p.name();
+            models[i].setPosition(x+1,y+13);models[i].extractRenderState(g);
+            g.centeredText(font,"‹ "+name+" ›",x+w/2+20,y+h/2-3,-1);
+            String device=pad==null?"Clavier":Gamepads.number(pad)+" · "+pad.name();
+            g.centeredText(font,font.plainSubstrByWidth(device,w-50),x+w/2+20,y+h/2+11,0xffb4cfdf);
         }
-        g.centeredText(font,Component.translatable("couchcraft.party.help"),width/2,height-42,-1);
+        g.centeredText(font,"A Rejoindre   ← → Profil   X Créer   Y Avatar   B Retour",width/2,height-41,-1);
     }
 }

@@ -53,7 +53,7 @@ public final class PadController {
 	}
 
 	/** Gameplay key bindings driven by face buttons, sticks and triggers. */
-	public final HotbarWheel wheel = new HotbarWheel();
+	public final ActionWheel wheel = new ActionWheel();
 	private static final Binding[] BINDINGS = Binding.values();
 
 	private enum Binding {
@@ -64,7 +64,6 @@ public final class PadController {
 		ATTACK(Gamepad.RT),
 		USE(Gamepad.LT),
 		SPRINT(Gamepad.L3),
-		PLAYER_LIST(Gamepad.BACK),
 		PERSPECTIVE(Gamepad.DPAD_UP),
 		SWAP_HANDS(Gamepad.DPAD_DOWN);
 
@@ -83,7 +82,6 @@ public final class PadController {
 				case ATTACK -> options.keyAttack;
 				case USE -> options.keyUse;
 				case SPRINT -> options.keySprint;
-				case PLAYER_LIST -> options.keyPlayerList;
 				case PERSPECTIVE -> options.keyTogglePerspective;
 				case SWAP_HANDS -> options.keySwapOffhand;
 			};
@@ -94,7 +92,7 @@ public final class PadController {
 		long now = Util.getNanos();
 		float dt = Math.clamp((now - this.lastFrameNanos) / 1.0E9F, 0.0F, 0.1F);
 		this.lastFrameNanos = now;
-		Gamepad pad = this.context.pad;
+		Gamepad pad = this.context.primary ? dev.couchcraft.gui.PartyScreen.driver(minecraft.gui.screen(), this.context.pad) : this.context.pad;
 		if (pad == null) {
 			wheel.cancel();
 			this.releaseWorldBindings(minecraft.options);
@@ -146,7 +144,7 @@ public final class PadController {
 
 	private void worldFrame(final Minecraft minecraft, final Gamepad pad, final LocalPlayer player, final float dt) {
 		Options options = minecraft.options;
-		if (!player.isSpectator() && wheel.update(pad, player.getInventory())) {
+		if (!player.isSpectator() && wheel.update(pad, minecraft, this.context)) {
 			releaseWorldBindings(options);
 			return;
 		}
