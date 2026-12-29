@@ -7,11 +7,11 @@
 <p align="center"><strong>A fork of <a href="https://github.com/Vasissualiyp/CouchcraftOmega">Couchcraft Omega</a> with Iris shaders for Minecraft Java. One game, one window, up to four players.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/Darknior/CouchcraftOmegaIris/releases/latest">
+  <a href="https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.1/couchcraft-omega-0.2.0_lab.29.jar">
     <img src="https://img.shields.io/badge/Download-Mod_jar-FFC400?style=for-the-badge&logo=github&logoColor=white&labelColor=111111" alt="Download the mod" />
   </a>
-  <img src="https://img.shields.io/badge/Minecraft-26.3-16A05A?style=for-the-badge&labelColor=111111" alt="Minecraft 26.3" />
-  <a href="https://fabricmc.net/use/"><img src="https://img.shields.io/badge/Fabric_Loader-0.19.5+-DBD0B4?style=for-the-badge&labelColor=111111" alt="Fabric Loader 0.19.5 or newer" /></a>
+  <img src="https://img.shields.io/badge/Minecraft-26.4.1-16A05A?style=for-the-badge&labelColor=111111" alt="Minecraft 26.4.1" />
+  <a href="https://fabricmc.net/use/"><img src="https://img.shields.io/badge/Fabric_Loader-0.20.1-DBD0B4?style=for-the-badge&labelColor=111111" alt="Fabric Loader 0.19.5 or newer" /></a>
   <a href="https://github.com/zortos293/Couchcraft"><img src="https://img.shields.io/badge/Based_on-Couchcraft-FFFFFF?style=for-the-badge&logo=github&labelColor=111111" alt="Based on Couchcraft" /></a>
 </p>
 
@@ -22,8 +22,23 @@
 </p>
 
 <p align="center">
-<a href="docs/network/README.md">Network play</a> · <a href="#project-history">Project history</a> · <a href="#graphics-settings">Graphics settings</a> · <a href="#performance">Performance</a> · <a href="#shadow-experiment">Shadows</a> · <a href="#menu-backgrounds">Menus</a> · <a href="#enclosed-views">Enclosed views</a> · <a href="#build-notes">Build notes</a>
+<a href="#updates">Updates</a> · <a href="#play">Controls</a> · <a href="#download">Download</a> · <a href="docs/network/README.md">Network play</a> · <a href="#project-history">Project history</a> · <a href="#graphics-settings">Graphics settings</a> · <a href="#performance">Performance</a> · <a href="#shadow-experiment">Shadows</a> · <a href="#menu-backgrounds">Menus</a> · <a href="#enclosed-views">Enclosed views</a> · <a href="#build-notes">Build notes</a>
 </p>
+
+## Updates
+
+**[Couchcraft lab.29](https://github.com/Darknior/CouchcraftOmegaIris/tree/coop-264-lab29) · Minecraft Java 26.4.1 · Fabric Loader 0.20.1**
+
+On Batocera, open **Ports → Bato Minecraft → Updates → Check now**. [Bato Minecraft 0.6.1](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.1) installs the matching module. For a manual installation, [download the matching files](#download).
+
+| Build | Changes |
+| --- | --- |
+| [lab.29](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.1) | Compact F3 shows the renderer in use. OpenGL is blue and Vulkan is red. |
+| lab.28 | Releasing the wheel gives the right stick up to one second to centre before the camera moves. |
+| lab.25–27 | Player one can press START to choose a world. Each garment has two colour slots. |
+| [lab.24](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.0) | Local party setup, nine avatar presets, controller guide and saved progression for 26.4.1. |
+
+![Illustration of the compact FPS panel with example values](docs/lab29/renderer.svg)
 
 ![Four players looking across the same lake with Complementary Unbound enabled](docs/assets/iris/four-players.png)
 
@@ -33,7 +48,7 @@
 > **One world, one window, up to four local players.** Each player has their own camera, inventory, HUD and saved field of view. You can look across the lake while a friend explores a cave. Both views use the same shader settings.
 
 > [!IMPORTANT]
-> **Use the [matching pair of mods](#download).** We tested Minecraft Java **26.3** on Fabric Loader **0.20.1** with our Iris **1.12.3** build, modified Sodium **0.9.4** and Complementary Unbound **5.10.1**. Remove the original Couchcraft or Omega JAR before installing this fork.
+> **Use one copy of each mod.** Remove the original Couchcraft or Omega JAR before installing this fork. The earlier 26.3 builds are listed [below](#earlier-builds).
 
 > [!WARNING]
 > **Four cameras still cost more than one.** Frame rates can dip as players join or explore new terrain. If movement stays uneven, lower the render distance or shader preset. We keep shadows separate because [sharing them reduced performance](#shadow-experiment) in our tests.
@@ -55,41 +70,84 @@
   <a href="https://www.youtube.com/watch?v=0QxKSjfyBRs"><strong>▶ The subjectively perfect shader pack</strong></a> · EminGT on YouTube
 </p>
 
-## Water and terrain in Lab 0.4.4
+## Earlier builds
+
+### Water and terrain in Lab 0.4.4
 
 * With Physics Mod and the original `Derivative.zip`, the client skips ocean physics so the water surface remains visible. The optional local `Derivative-Pro.zip` can still render waves.
 * This build removes the Distant Horizons integration, its build dependency and database handling. [Bato Minecraft Ultra Realistic](https://github.com/Darknior/Bato-Minecraft/blob/v0.5.1/docs/ultra-realism.md) uses 32 native chunks and 12 simulation chunks. Other profiles retain their own distances.
 * Replace the old Couchcraft JAR with the new one. Physics Mod is optional. Historical upstream benchmark results describe earlier builds.
 
-## Private LAN play in Lab 0.4.3
+### Private LAN play in Lab 0.4.3
 
 **Up to four players per screen, up to 16 per world.** Update every station, select local profiles and choose **Host LAN** on one device. Choose **Join LAN** on the others. Only the host opens the save. Extra split-screen connections are limited to trusted private LAN games.
 
 The experimental LAN test used four clients on one machine. All 16 players moved and the last guest rejoined with the same identity. [Setup, measurements and limitations](docs/network/README.md#local-profiles-on-lan).
 
-## Online controller movement in Lab 0.4.2
+### Online controller movement in Lab 0.4.2
 
 Remote servers now get the same directions that the game uses to move your character. The left stick uses eight keyboard directions online, with normalized diagonals. Single-player, local split screen and games identified by Minecraft as LAN retain analog movement.
 
 A player confirmed the fix on Hoplite with an 8BitDo controller. The [movement test](src/test/java/dev/couchcraft/input/CouchInputTest.java) checks 441 stick positions, mixed keyboard and controller input, and local analog speed. If you already use Lab 0.4.1, update only CouchcraftOmegaIris.
 
-## Server resource packs in Lab 0.4.1
+### Server resource packs in Lab 0.4.1
 
 In **Play online**, use the button next to Refresh to choose Ask, Auto or Refuse. Ask remembers each server’s answer across Favorites, Public and Recent. See [pack behavior and privacy](docs/network/README.md#server-resource-packs).
 
-## Network play in Lab 0.4.0
+### Network play in Lab 0.4.0
 
 Choose **Host LAN** to share a world under its existing name or **Join LAN** to discover nearby games. **Play online** lets you filter the Modrinth catalog by country and language, save favorites and add a server by address. The [network guide](docs/network/README.md) covers discovery, account requirements, privacy and testing. Online play uses the signed-in player. On a private LAN, this experimental build supports up to four local profiles per station and 16 players per world. [Setup and test limits](docs/network/README.md#local-profiles-on-lan).
 
 ## Download
 
+| Minecraft 26.4.1 | Matching download |
+| --- | --- |
+| Couchcraft Omega | [0.2.0+lab.29 JAR](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.1/couchcraft-omega-0.2.0_lab.29.jar) |
+| Iris | [1.12.5 lab.3](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.0/iris-1.12.5_mc26.4.1.lab.3.jar) |
+| Sodium | [0.9.4 lab.1](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.0/sodium-fabric-0.9.4_mc26.4.lab.1.jar) |
+
+[Current source](https://github.com/Darknior/CouchcraftOmegaIris/tree/coop-264-lab29) · [Integration and build instructions](https://github.com/Darknior/Bato-Minecraft/blob/v0.6.1/tools/iris/README.md)
+
+### Minecraft 26.3 archive
+
 Lab 0.4.4 pairs [Couchcraft Omega 0.2.0+lab.8](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.4) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). If you already use Lab 0.4.3, update only CouchcraftOmegaIris. Iris is unchanged. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.3.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
 
 ## Play
 
-Open a world, press SELECT to assign the first controller and START on each additional controller to join. Enable Complementary Unbound 5.10.1 in the Iris shader menu to match the screenshots.
+| Where | Controller action |
+| --- | --- |
+| Party screen | Guests join with **A** and leave with **B**. Use **X** to create a profile and **Y** to edit it. |
+| World selection | Player one presses **START** to move on when everyone is ready. |
+| In a world | Hold **D-pad left**, aim with the right stick, then release the D-pad to confirm. **LB/RB** changes page and **B** cancels. |
+
+| Player selection | Quick selection wheel |
+| --- | --- |
+| [![Local player profile](docs/lab29/ownerparty.jpg)](docs/lab29/ownerparty.jpg) | [![Quick selection wheel](docs/lab29/ownerwheel.jpg)](docs/lab29/ownerwheel.jpg) |
+
+### Avatar colours
+
+In **Outfit**, select the garment button to switch between **1/2** and **2/2**. The second slot changes jacket details, trouser decorations or shoe soles. **Portrait** has a separate skin shadow colour. Hat and jacket layers stay visible. The cape setting affects cosmetics only.
+
+![Avatar presets from the 26.4.1 test cycle](docs/lab29/avatars.jpg)
+
+*These in-game captures predate the final button labels and separate garment rows. The table above describes lab.29.*
 
 ## Project history
+
+| Release | Highlights |
+| --- | --- |
+| [Bato 0.6.1 · lab.29](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.1) | [Avatar colours, stick release and renderer display](#updates) |
+| [Bato 0.6.0 · lab.24](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.0) | 26.4.1, local profiles and four-player setup |
+| [Lab 0.4.4](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.4) | Native terrain and water fallback |
+| [Lab 0.4.3](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.3) | Private LAN parties |
+| [Lab 0.4.2](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.2) | Online movement with controllers |
+| [Lab 0.4.1](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.1) | Server resource pack choices |
+| [Lab 0.4.0](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.0) | LAN and online play |
+| [Lab 0.3.0](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.3.0) | Four-player rendering |
+| [Lab 0.2.0](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.2.0) | Earlier Iris integration |
+| [Lab 0.1.0](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.1.0) | First published Iris lab |
+
+### Origins
 
 1. **[Couchcraft](https://github.com/zortos293/Couchcraft)** by Zortos brought controller-first local split screen to Minecraft Java. Up to four players share one process and one window.
 2. **[Couchcraft Omega](https://github.com/Vasissualiyp/CouchcraftOmega)** by Vasissualiyp added experimental [Sodium](https://github.com/CaffeineMC/sodium) support. We started from [Omega 0.2.0](https://github.com/Vasissualiyp/CouchcraftOmega/commit/46cffb8b0275c592b569fdf204c91580c86111c3). The [original Omega README](UPSTREAM.md) preserves its feature list and credits.
