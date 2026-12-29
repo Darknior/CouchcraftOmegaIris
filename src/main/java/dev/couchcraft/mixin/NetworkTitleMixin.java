@@ -35,9 +35,10 @@ abstract class NetworkTitleMixin extends Screen {
 		x = (width-w)/2;
 		int row=play.getY();
 		if (!offline && realms!=null) { realms.setX(x+w-90);realms.setWidth(90);realms.setMessage(Component.literal("Realms")); }
-		play.setX(x);
-		play.setWidth((w-4)/2);
-		play.setMessage(Component.literal("Jouer en solo local"));
+        removeWidget(play);
+        addRenderableWidget(Button.builder(Component.literal("Jouer en solo local"),b ->
+            minecraft.gui.setScreen(new dev.couchcraft.gui.PartyScreen(this,()->play.onPress(null)).solo()))
+            .bounds(x,row,(w-4)/2,20).build()).active=play.active;
 		removeWidget(join);
 		addRenderableWidget(Button.builder(Component.literal("Jouer en solo en ligne"), b -> {
 			NetworkPlay.browse(this, false);

@@ -15,7 +15,7 @@ class Draw {
         int face=new int[]{0xf2bc92,0xc78356,0x85513c,0x523128}[n%4];
         int hair=new int[]{0x30222b,0x80412c,0xe6b653,0xc3c8d6}[n/4%4];
         int eye=new int[]{0x388db7,0x51865f,0x673c25,0x81548f}[n/16%4];
-        int coat=new int[]{0x2764b7,0xc73943,0x25866b,0xd18c28,0x734498,0x344454}[n/64];
+        int coat=new int[]{0x2764b7,0xc73943,0x25866b,0xd18c28,0x734498,0x344454}[n/64%6];
         img=new BufferedImage(64,64,2);
         rect(0,0,32,16,hair);
         rect(0,12,24,4,face);
@@ -34,23 +34,54 @@ class Draw {
             int x=pos[0],y=pos[1];rect(x,y,16,16,0x28364c);rect(x,y+11,16,1,dark(coat));
             rect(x,y+13,16,3,0x271f26);rect(x,y+15,16,1,0x654734);
         }
+        int style=n/384;
+        if(style!=0){
+            int linen=0xffeed5, leather=0x613a28, denim=0x254469, gold=0xefbc59;
+            rect(16,16,24,16,coat);
+            rect(22,20,4,1,face);
+            for(int[] pos:new int[][]{{40,16},{32,48}}){
+                int x=pos[0],y=pos[1];
+                rect(x,y,16,13,coat);
+                rect(x+8,y,4,4,face);
+                if(style==1){rect(x,y+9,16,4,face);rect(x,y+8,16,1,linen);}
+                if(style==2)for(int j=5;j<13;j+=2)rect(x,y+j,16,1,linen);
+                if(style==3){rect(x,y+4,16,2,leather);rect(x,y+10,16,3,leather);rect(x,y+11,16,1,gold);}
+            }
+            if(style==1){
+                rect(16,27,24,5,denim);
+                for(int x:new int[]{21,26,33,38}){rect(x,20,1,7,denim);rect(x,24,1,1,gold);}
+                rect(21,25,6,5,denim);rect(22,26,4,2,0x457096);
+                rect(20,29,8,1,0x152840);rect(32,29,8,1,0x152840);
+                for(int x:new int[]{21,26})rect(x,16,1,4,denim);
+            }else if(style==2){
+                for(int i=23;i<31;i+=2)rect(16,i,24,1,linen);
+                rect(16,31,24,1,denim);rect(22,21,4,1,denim);
+                rect(23,22,2,3,0xba3238);
+            }else{
+                rect(16,29,24,2,leather);rect(23,29,2,2,gold);
+                for(int i=0;i<8;i++){rect(20+i,21+i,2,1,leather);rect(38-i,21+i,2,1,leather);}
+                rect(24,25,1,1,gold);rect(32,22,8,6,0x482923);
+                rect(33,22,6,3,0x9d643e);rect(35,24,2,2,gold);
+                for(int[] pos:new int[][]{{0,16},{16,48}})rect(pos[0],pos[1]+10,16,5,leather);
+            }
+        }
         ImageIO.write(img,"png",new File(root,"looks/p"+n+".png"));
     }
     public static void main(String[] args)throws Exception{
         new File(root,"looks").mkdirs();
-        for(int i=0;i<384;i++)skin(i);
-        for(int i=-1;i<8;i++){
+        for(int i=0;i<1536;i++)skin(i);
+        for(int count:new int[]{8,9})for(int i=-1;i<count;i++){
             img=new BufferedImage(512,512,2);
             Graphics2D g=img.createGraphics();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-            for(int j=0;j<8;j++){
+            for(int j=0;j<count;j++){
                 g.setColor(new Color(j==i?0xf3259085:0xcf0d1520,true));
-                g.fillArc(2,2,508,508,69-45*j,42);
+                g.fillArc(2,2,508,508,count==8?69-45*j:72-40*j,360/count-3);
             }
             g.setComposite(AlphaComposite.Clear);g.fillOval(129,129,254,254);
             g.setComposite(AlphaComposite.SrcOver);g.setColor(new Color(0xe10c121c,true));g.fillOval(135,135,242,242);
             g.setColor(new Color(0x99a6c1d5,true));g.setStroke(new BasicStroke(2));g.drawOval(135,135,242,242);g.dispose();
-            ImageIO.write(img,"png",new File(root,"gui/wheel"+(i+1)+".png"));
+            ImageIO.write(img,"png",new File(root,(count==8?"gui/wheel":"gui/belt")+(i+1)+".png"));
         }
     }
 }
