@@ -1,3 +1,5 @@
+> **Minecraft Java 26.4.1 · lab.29** — [Controller changes, avatar colours and FPS panel](docs/lab29/README.md) · [Bato Minecraft 0.6.1](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.1)
+
 <p align="center">
   <img src="docs/assets/iris/logo.png" width="112" alt="CouchcraftOmegaIris" />
 </p>
@@ -10,7 +12,7 @@
   <a href="https://github.com/Darknior/CouchcraftOmegaIris/releases/latest">
     <img src="https://img.shields.io/badge/Download-Mod_jar-FFC400?style=for-the-badge&logo=github&logoColor=white&labelColor=111111" alt="Download the mod" />
   </a>
-  <img src="https://img.shields.io/badge/Minecraft-26.3-16A05A?style=for-the-badge&labelColor=111111" alt="Minecraft 26.3" />
+  <img src="https://img.shields.io/badge/Minecraft-26.4.1-16A05A?style=for-the-badge&labelColor=111111" alt="Minecraft 26.4.1" />
   <a href="https://fabricmc.net/use/"><img src="https://img.shields.io/badge/Fabric_Loader-0.19.5+-DBD0B4?style=for-the-badge&labelColor=111111" alt="Fabric Loader 0.19.5 or newer" /></a>
   <a href="https://github.com/zortos293/Couchcraft"><img src="https://img.shields.io/badge/Based_on-Couchcraft-FFFFFF?style=for-the-badge&logo=github&labelColor=111111" alt="Based on Couchcraft" /></a>
 </p>
@@ -33,7 +35,7 @@
 > **One world, one window, up to four local players.** Each player has their own camera, inventory, HUD and saved field of view. You can look across the lake while a friend explores a cave. Both views use the same shader settings.
 
 > [!IMPORTANT]
-> **Use the [matching pair of mods](#download).** We tested Minecraft Java **26.3** on Fabric Loader **0.20.1** with our Iris **1.12.3** build, modified Sodium **0.9.4** and Complementary Unbound **5.10.1**. Remove the original Couchcraft or Omega JAR before installing this fork.
+> **Earlier 26.3 builds** We tested Minecraft Java **26.3** on Fabric Loader **0.20.1** with our Iris **1.12.3** build, modified Sodium **0.9.4** and Complementary Unbound **5.10.1**. Remove the original Couchcraft or Omega JAR before installing this fork.
 
 > [!WARNING]
 > **Four cameras still cost more than one.** Frame rates can dip as players join or explore new terrain. If movement stays uneven, lower the render distance or shader preset. We keep shadows separate because [sharing them reduced performance](#shadow-experiment) in our tests.
@@ -82,6 +84,10 @@ In **Play online**, use the button next to Refresh to choose Ask, Auto or Refuse
 Choose **Host LAN** to share a world under its existing name or **Join LAN** to discover nearby games. **Play online** lets you filter the Modrinth catalog by country and language, save favorites and add a server by address. The [network guide](docs/network/README.md) covers discovery, account requirements, privacy and testing. Online play uses the signed-in player. On a private LAN, this experimental build supports up to four local profiles per station and 16 players per world. [Setup and test limits](docs/network/README.md#local-profiles-on-lan).
 
 ## Download
+
+For 26.4.1 use [Couchcraft lab.29](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.1/couchcraft-omega-0.2.0_lab.29.jar) with the Iris lab.3 and Sodium lab.1 builds in the [0.6.0 archive](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.0).
+
+### Earlier 26.3 builds
 
 Lab 0.4.4 pairs [Couchcraft Omega 0.2.0+lab.8](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.4) with [Iris 1.12.3+mc26.3.lab.2](https://github.com/Darknior/Iris/releases/tag/lab-v0.2.0). If you already use Lab 0.4.3, update only CouchcraftOmegaIris. Iris is unchanged. Keep a single copy of each. See the [integration notes](https://github.com/Darknior/Bato-Minecraft/blob/v0.3.0/docs/upstream.md) for the Sodium 0.9.4 changes used in testing.
 
