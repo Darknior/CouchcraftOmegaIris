@@ -34,7 +34,7 @@ public final class LookScreen extends Screen {
     private long n,code;
     private int mask,tab,skinSlot,outfitSlot;
     private static final int[] SKIN_FIELDS={SKIN,SKIN_SHADE};
-    private static final int[] OUTFIT_FIELDS={DYE,TRIM,PANTS};
+    private static final int[] OUTFIT_FIELDS={DYE,TRIM,PANTS,PANTS_TRIM};
     private final Wardrobe.Variants variants=new Wardrobe.Variants();
     private HumanoidArm hand;
     private boolean error,back;
@@ -76,9 +76,10 @@ public final class LookScreen extends Screen {
         String part=tab==0?(skinSlot==0?"skin":"shadow"):switch(outfitSlot){
             case 0 -> "jacket";
             case 1 -> "trim";
-            default -> "pants";
+            case 2 -> "pants";
+            default -> "pantsTrim";
         };
-        return tr(part)+(tab==0?"  "+(skinSlot+1)+"/2":"  "+(outfitSlot+1)+"/3")+"  >";
+        return tr(part)+(tab==0?"  "+(skinSlot+1)+"/2":"  "+(outfitSlot+1)+"/"+OUTFIT_FIELDS.length)+"  >";
     }
     private void colorRow(){
         row(1,()->change(palette(tab,1),-1),()->change(palette(tab,1),1));
@@ -164,7 +165,7 @@ public final class LookScreen extends Screen {
     }
     private void swatches(GuiGraphicsExtractor g,int row,String key){
         int field=palette(tab,row);
-        int paletteIndex=field==SKIN_SHADE?SKIN:field==TRIM||field==PANTS?DYE:field;
+        int paletteIndex=paletteFor(field);
         int sy=y+39+row*21;
         g.text(font,tr(key),x+125,sy+1,-1);
         g.text(font,tr(colors[paletteIndex][value(field)]),x+125,sy+10,0xff8bf0d0);

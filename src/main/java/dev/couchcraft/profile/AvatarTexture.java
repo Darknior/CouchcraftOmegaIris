@@ -73,7 +73,7 @@ public final class AvatarTexture extends TextureProvider2d {
     }
     private int color(int key,int fallback){
         int v=get(code,key);
-        return v==0?fallback:COLORS[key==SKIN_SHADE?SKIN:key==TRIM||key==PANTS?DYE:key][v];
+        return v==0?fallback:COLORS[paletteFor(key)][v];
     }
     private int skinTint(int p,int base,int face){
         if(get(code,SKIN_SHADE)!=0 && light(p)<light(base)-6)
@@ -84,7 +84,12 @@ public final class AvatarTexture extends TextureProvider2d {
         int rgb=p&0xffffff;
         boolean leg=x<16 || (y>=48 && x<32);
         boolean main=suit<9?distance(p,shirt)<116:rgb==0x2764b7 || rgb==0x1b4680;
-        if(leg && get(code,PANTS)!=0 && (suit<9?distance(p,trousers)<130:rgb==0x28364c))
+        boolean fabric=suit<9?distance(p,trousers)<130:rgb==0x28364c;
+        // Both outer leg layers occupy the first 16 columns of the lower half.
+        // Also include contrast bands sewn onto the base, above the boots.
+        if(leg && get(code,PANTS_TRIM)!=0 && ((x<16 && y>=32) || (!fabric && y%16<13)))
+            return tint(p,suit<9?trousers:0x413331,color(PANTS_TRIM,trousers));
+        if(leg && get(code,PANTS)!=0 && fabric)
             return tint(p,trousers,color(PANTS,trousers));
         if(!leg && get(code,TRIM)!=0 && !main){
             int base=switch(suit){

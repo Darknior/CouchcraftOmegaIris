@@ -123,9 +123,9 @@ public final class PartyScreen extends Screen {
                 ()->dev.couchcraft.profile.Looks.preview(id(seat),dev.couchcraft.profile.Looks.index(id(seat))),
                 ()->dev.couchcraft.profile.Looks.mask(id(seat),dev.couchcraft.profile.Looks.defaults()));
         }
-        addRenderableWidget(Button.builder(Component.translatable("gui.back"),b->onClose()).bounds(x-149,y,65,20).build());
-        addRenderableWidget(Button.builder(text("add"),b->edit(0,Couch.primary().pad,true)).bounds(x-81,y,65,20).build());
-        addRenderableWidget(Button.builder(text("avatar"),b->edit(0,Couch.primary().pad,false)).bounds(x-13,y,59,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.back"),b->onClose()).bounds(x-149,y,59,20).build());
+        addRenderableWidget(Button.builder(Component.literal("X · ").append(text("add")),b->edit(0,Couch.primary().pad,true)).bounds(x-87,y,65,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Y · ").append(text("avatar")),b->edit(0,Couch.primary().pad,false)).bounds(x-19,y,65,20).build());
         addRenderableWidget(Button.builder(target==null?Component.literal("START · ").append(text("worlds")):text("connect"),
             b->proceed()).bounds(x+49,y,100,20).build());
     }

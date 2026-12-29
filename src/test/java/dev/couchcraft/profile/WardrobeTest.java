@@ -19,7 +19,11 @@ public final class WardrobeTest {
             long multi=set(set(set(red,TRIM,15),PANTS,10),SKIN_SHADE,12);
             if(!valid(multi)||get(multi,TRIM)!=15||get(multi,PANTS)!=10||get(multi,SKIN_SHADE)!=12
                 || (int)multi!=red)throw new AssertionError("Independent colours");
-            for(int key=0;key<=SKIN_SHADE;key++){
+            long decorated=set(multi,PANTS_TRIM,14);
+            if(!valid(decorated)||get(decorated,PANTS_TRIM)!=14||set(decorated,PANTS_TRIM,0)!=multi
+                ||paletteFor(PANTS_TRIM)!=DYE||valid(1L<<48|decorated))
+                throw new AssertionError("Independent trouser details");
+            for(int key=0;key<=PANTS_TRIM;key++){
                 if(key==7)continue;
                 long next=cycle(red,key,-1);
                 if(!valid(next)||cycle(next,key,1)!=red)throw new AssertionError(key);
