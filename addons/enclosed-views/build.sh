@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from the completed Bato Minecraft Lab 3 build directory.
+# Run from the completed Bato Minecraft build directory.
 set -euo pipefail
 source_dir=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)

@@ -63,7 +63,7 @@ public final class GuestConnector {
 			ClientHandshakePacketListenerImpl listener = new ClientHandshakePacketListenerImpl(
 				connection, minecraft, data, null, false, null, status -> {}, new LevelLoadTracker(), null
 			);
-			connection.initiateServerboundPlayConnection(host, port, listener);
+			connection.initiateServerboundPlayConnection(net.minecraft.network.ServerConnectionDetails.fromIntentPacket(host, port), listener);
 			connection.send(new ServerboundHelloPacket(guest.name, guest.profileId));
 			// Vanilla ticks a connection that is still logging in through Minecraft.pendingConnection.
 			((dev.couchcraft.mixin.access.MinecraftAccessor)minecraft).couchcraft$setPendingConnection(connection);
