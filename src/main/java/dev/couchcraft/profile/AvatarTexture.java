@@ -18,14 +18,14 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 /** Compose only requested combinations. The game owns the source skins and reloads providers. */
 public final class AvatarTexture extends TextureProvider2d {
-    private static final LinkedHashMap<Integer,PlayerSkin> CACHE=new LinkedHashMap<>(64,.75f,true);
-    private final int code;
+    private static final LinkedHashMap<Long,PlayerSkin> CACHE=new LinkedHashMap<>(64,.75f,true);
+    private final long code;
     private final boolean slim;
-    private AvatarTexture(int code){this.code=code;slim=get(code,BUILD)==1;}
+    private AvatarTexture(long code){this.code=code;slim=get(code,BUILD)==1;}
 
-    public static int editable(UUID id,int n){
+    public static long editable(UUID id,long n){
         if(valid(n))return n;
-        if(n>=0 && n<1536)return legacy(n);
+        if(n>=0 && n<1536)return legacy((int)n);
         var original=DefaultPlayerSkin.get(id);
         String path=original.body().texturePath().getPath();
         for(int i=0;i<NAMES.length;i++)if(path.endsWith("/"+NAMES[i].toLowerCase(Locale.ROOT)+".png"))
@@ -33,7 +33,7 @@ public final class AvatarTexture extends TextureProvider2d {
         return preset(6,false);
     }
 
-    static PlayerSkin resolve(int code){
+    static PlayerSkin resolve(long code){
         var cached=CACHE.get(code);
         if(cached!=null)return cached;
         var texture=new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath("couchcraft","avatar/"+code));
@@ -73,7 +73,31 @@ public final class AvatarTexture extends TextureProvider2d {
     }
     private int color(int key,int fallback){
         int v=get(code,key);
-        return v==0?fallback:COLORS[key][v];
+        return v==0?fallback:COLORS[key==SKIN_SHADE?SKIN:key==TRIM||key==PANTS?DYE:key][v];
+    }
+    private int skinTint(int p,int base,int face){
+        if(get(code,SKIN_SHADE)!=0 && light(p)<light(base)-6)
+            return tint(p,base,color(SKIN_SHADE,face));
+        return tint(p,base,face);
+    }
+    private int cloth(int p,int x,int y,int suit,int shirt,int trousers){
+        int rgb=p&0xffffff;
+        boolean leg=x<16 || (y>=48 && x<32);
+        boolean main=suit<9?distance(p,shirt)<116:rgb==0x2764b7 || rgb==0x1b4680;
+        if(leg && get(code,PANTS)!=0 && (suit<9?distance(p,trousers)<130:rgb==0x28364c))
+            return tint(p,trousers,color(PANTS,trousers));
+        if(!leg && get(code,TRIM)!=0 && !main){
+            int base=switch(suit){
+                case 9 -> 0xeff1df;
+                case 10 -> 0x254469;
+                case 11 -> 0xffeed5;
+                case 12 -> 0x613a28;
+                default -> shirt;
+            };
+            if(suit<9 || distance(p,base)<145)
+                return tint(p,suit<9?0x808080:base,color(TRIM,base));
+        }
+        return main?tint(p,shirt,color(DYE,shirt)):p;
     }
     private static boolean hair(int p,int reference,int skin){
         return distance(p,reference)<105 && distance(p,reference)<distance(p,skin);
@@ -102,6 +126,7 @@ public final class AvatarTexture extends TextureProvider2d {
             if(cut==7)skin=head.getPixel(11,13);
             if(suit>=9)shirt=0x2764b7;
             int bodySkin=body.getPixel(11,suit==7?13:11),bodyHair=body.getPixel(9,8);
+            int trousers=body.getPixel(5,23);
             int face=color(SKIN,skin),locks=color(HAIR,hair);
             var fromHead=strands(head,cut);
             var fromSuit=strands(body,suit);
@@ -123,12 +148,10 @@ public final class AvatarTexture extends TextureProvider2d {
                     if(y==12 && (x==10||x==13))p=color(EYES,p)|0xff000000;
                     else if(y==12 && (x==9||x==14)){ /* Preserve the whites. */ }
                     else if(hair(p,hair,skin))p=tint(p,hair,locks);
-                    else if(distance(p,skin)<110)p=tint(p,skin,face);
+                    else if(distance(p,skin)<110)p=skinTint(p,skin,face);
                 }else if(distance(p,bodySkin)<65 && !hair(p,bodyHair,bodySkin)){
-                    p=tint(p,bodySkin,face);
-                }else if(get(code,DYE)!=0 && (suit<9?distance(p,shirt)<116:((p&0xffffff)==0x2764b7 || (p&0xffffff)==0x1b4680))){
-                    p=tint(p,shirt,color(DYE,shirt));
-                }
+                    p=skinTint(p,bodySkin,face);
+                }else p=cloth(p,u,y,suit,shirt,trousers);
                 out.setPixel(x,y,p);
             }
             if(cut>=10)style(out,cut,face|0xff000000,locks|0xff000000);

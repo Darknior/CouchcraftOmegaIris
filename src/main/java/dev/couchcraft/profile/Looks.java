@@ -57,29 +57,29 @@ public final class Looks {
         try {return HumanoidArm.valueOf(get(id,"hand",fallback.name()));}
         catch(IllegalArgumentException e){return fallback;}
     }
-    public static int index(UUID id) {
-        try { int n=Integer.parseInt(get(id,"look","-1")); return (n>=0 && n<skins.length)||Wardrobe.valid(n)?n:-1; }
+    public static long index(UUID id) {
+        try { long n=Long.parseLong(get(id,"look","-1")); return (n>=0 && n<skins.length)||Wardrobe.valid(n)?n:-1; }
         catch (NumberFormatException e) { return -1; }
     }
     private static java.util.function.Supplier<PlayerSkin> account;
-    public static PlayerSkin preview(UUID id,int n) {
+    public static PlayerSkin preview(UUID id,long n) {
         var mc=Minecraft.getInstance();
         if(n>=0 || !id.equals(mc.getUser().getProfileId())) return skin(id,n);
         if(account==null) account=mc.getSkinManager().createLookup(mc.getGameProfile(),false);
         return account.get();
     }
-    public static PlayerSkin skin(UUID id,int n) {
+    public static PlayerSkin skin(UUID id,long n) {
         if(Wardrobe.valid(n))return AvatarTexture.resolve(n);
         if (n<0 || n>=skins.length) return DefaultPlayerSkin.get(id);
-        if (skins[n]==null) skins[n]=PlayerSkin.insecure(new ClientAsset.ResourceTexture(
+        if (skins[(int)n]==null) skins[(int)n]=PlayerSkin.insecure(new ClientAsset.ResourceTexture(
             Identifier.fromNamespaceAndPath("couchcraft","looks/p"+n)),null,null,PlayerModelType.WIDE);
-        return skins[n];
+        return skins[(int)n];
     }
     public static PlayerSkin local(UUID id,PlayerSkin fallback) {
         if (!Couch.ready()) return fallback;
         for(var c:Couch.contexts()) {
             if(c.profileId.equals(id) || c.player()!=null && c.player().getUUID().equals(id)) {
-                int n=index(c.localId());
+                long n=index(c.localId());
                 if(n>=0) {
                     var local=skin(c.localId(),n);
                     if(id.equals(c.profileId) && fallback.cape()!=null)

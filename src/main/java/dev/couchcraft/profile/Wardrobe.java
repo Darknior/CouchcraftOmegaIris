@@ -7,32 +7,33 @@ public final class Wardrobe {
     private Wardrobe(){}
     public static final String[] NAMES={"Alex","Ari","Efe","Kai","Makena","Noor","Steve","Sunny","Zuri"};
     public static final int SKIN=0, HAIR=1, EYES=2, DYE=3, OUTFIT=4, CUT=5, BUILD=6;
+    public static final int TRIM=8, PANTS=9, SKIN_SHADE=10;
     private static final int VERSION=1<<28;
-    private static final int[] COUNT={16,16,16,16,13,14,2};
+    private static final int[] COUNT={16,16,16,16,13,14,2,2,16,16,16};
     public static final int[][] COLORS={
         {0,0xf2bc92,0xc78356,0x85513c,0x523128,0xffe6d5,0xf4d8bc,0xe7a888,0xb96d52,0x975734,0x68402d,0x321f19,0xa4dcc9,0x85beeb,0xb49ed7,0x9aca70},
         {0,0x30222b,0x80412c,0xe6b653,0xc3c8d6,0xf2772a,0xb62032,0xffe7a5,0xffffff,0x17141c,0xfb73ac,0x8750cc,0x3965db,0x28c4bf,0x49a361,0x885336},
         {0,0x388db7,0x51865f,0x673c25,0x81548f,0xf22131,0x11151c,0xa0adbb,0x6fdcff,0x00bca3,0x77cd43,0xffc235,0xff7629,0xfe65a4,0x6439df,0xffffff},
         {0,0x2764b7,0xc73943,0x25866b,0xd18c28,0x734498,0x344454,0x23633d,0x151821,0xf1efe3,0x884a32,0xea7834,0xe868a0,0x15a9b2,0x8abc46,0x93c6f4}
     };
-    public static int get(int code,int field){return code>>>(4*field)&15;}
-    public static int set(int code,int field,int value){
-        if(value<0||value>=COUNT[field])throw new IllegalArgumentException();
-        return (code&~(15<<(4*field)))|(value<<(4*field));
+    public static int get(long code,int field){return (int)(code>>>(4*field))&15;}
+    public static long set(long code,int field,int value){
+        if(field==7||value<0||value>=COUNT[field])throw new IllegalArgumentException();
+        return (code&~(15L<<(4*field)))|((long)value<<(4*field));
     }
-    public static int cycle(int code,int field,int amount){
+    public static long cycle(long code,int field,int amount){
         return set(code,field,Math.floorMod(get(code,field)+amount,COUNT[field]));
     }
     public static int preset(int index,boolean slim){
-        return set(set(set(VERSION,CUT,index),OUTFIT,index),BUILD,slim?1:0);
+        return (int)set(set(set(VERSION,CUT,index),OUTFIT,index),BUILD,slim?1:0);
     }
-    public static boolean valid(int code){
-        if(code>>>28!=1)return false;
+    public static boolean valid(long code){
+        if(get(code,7)!=1 || code>>>44!=0)return false;
         for(int i=0;i<COUNT.length;i++)if(get(code,i)>=COUNT[i])return false;
         return true;
     }
-    public static int legacy(int n){
-        int code=set(preset(0,false),CUT,9);
+    public static long legacy(int n){
+        long code=set(preset(0,false),CUT,9);
         code=set(code,OUTFIT,9+n/384);
         code=set(code,DYE,1+n/64%6);
         for(int i=0;i<3;i++)code=set(code,i,1+(n>>2*i&3));
@@ -49,7 +50,7 @@ public final class Wardrobe {
     /** Per editor, so players never consume one another's choices. */
     public static final class Variants {
         private final java.util.ArrayList<Integer> remaining=new java.util.ArrayList<>();
-        public int next(int current){
+        public int next(long current){
             if(remaining.isEmpty()){
                 for(int i=0;i<NAMES.length;i++)remaining.add(i);
                 java.util.Collections.shuffle(remaining);

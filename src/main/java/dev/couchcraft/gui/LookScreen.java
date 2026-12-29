@@ -31,7 +31,10 @@ public final class LookScreen extends Screen {
     private final UUID id;
     private final Screen parent;
     private final String name;
-    private int n,mask,tab,code;
+    private long n,code;
+    private int mask,tab,skinSlot,outfitSlot;
+    private static final int[] SKIN_FIELDS={SKIN,SKIN_SHADE};
+    private static final int[] OUTFIT_FIELDS={DYE,TRIM,PANTS};
     private final Wardrobe.Variants variants=new Wardrobe.Variants();
     private HumanoidArm hand;
     private boolean error,back;
@@ -50,7 +53,7 @@ public final class LookScreen extends Screen {
         hand=Looks.hand(id,mc.options.mainHand().get());
     }
     private int value(int key){return Wardrobe.get(code,key);}
-    private void update(int next){code=next;n=next;}
+    private void update(long next){code=next;n=next;}
     private void change(int key,int delta){update(cycle(code,key,delta));}
     private void base(int delta){
         int next=Math.floorMod(value(CUT)+delta,NAMES.length);
@@ -69,6 +72,22 @@ public final class LookScreen extends Screen {
         button(">",277,39+row*21,19,next);
     }
     private void choice(int row,int key){row(row,()->change(key,-1),()->change(key,1));}
+    private String slotLabel(){
+        String part=tab==0?(skinSlot==0?"skin":"shadow"):switch(outfitSlot){
+            case 0 -> "jacket";
+            case 1 -> "trim";
+            default -> "pants";
+        };
+        return tr(part)+(tab==0?"  "+(skinSlot+1)+"/2":"  "+(outfitSlot+1)+"/3")+"  >";
+    }
+    private void colorRow(){
+        row(1,()->change(palette(tab,1),-1),()->change(palette(tab,1),1));
+        addRenderableWidget(Button.builder(Component.literal(slotLabel()),b->{
+            if(tab==0)skinSlot=(skinSlot+1)%SKIN_FIELDS.length;
+            else outfitSlot=(outfitSlot+1)%OUTFIT_FIELDS.length;
+            b.setMessage(Component.literal(slotLabel()));
+        }).bounds(x+103,y+145,193,18).build());
+    }
     private void toggle(int row,PlayerModelPart part){
         Runnable flip=()->mask^=part.getMask();
         row(row,flip,flip);
@@ -89,14 +108,14 @@ public final class LookScreen extends Screen {
             b.active=i!=tab;
         }
         if(tab==0){
-            choice(0,CUT);choice(1,SKIN);choice(2,HAIR);choice(3,EYES);
+            choice(0,CUT);colorRow();choice(2,HAIR);choice(3,EYES);
             button(tr("random"),103,124,193,()->{
                 update(variants.next(code));
                 mask|=HAT.getMask()|JACKET.getMask()|LEFT_SLEEVE.getMask()|RIGHT_SLEEVE.getMask()
                     |LEFT_PANTS_LEG.getMask()|RIGHT_PANTS_LEG.getMask();
             });
         }else if(tab==1){
-            choice(0,OUTFIT);choice(1,DYE);
+            choice(0,OUTFIT);colorRow();
             toggle(2,HAT);toggle(3,JACKET);toggle(4,CAPE);
         }else if(tab==2){
             toggle(0,LEFT_SLEEVE);toggle(1,RIGHT_SLEEVE);
@@ -127,9 +146,10 @@ public final class LookScreen extends Screen {
         g.text(font,key,x+127,line,0xffdce6ef);
         g.text(font,value,x+272-font.width(value),line,0xff8bf0d0);
     }
-    private static int palette(int page,int row){
-        if(page==0 && row>=1 && row<=3)return row-1;
-        return page==1 && row==1?DYE:-1;
+    private int palette(int page,int row){
+        if(row==1 && page==0)return SKIN_FIELDS[skinSlot];
+        if(page==0 && row>=2 && row<=3)return row-1;
+        return page==1 && row==1?OUTFIT_FIELDS[outfitSlot]:-1;
     }
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean twice){
         double u=event.x()-x-182,v=event.y()-y-39;
@@ -144,13 +164,14 @@ public final class LookScreen extends Screen {
     }
     private void swatches(GuiGraphicsExtractor g,int row,String key){
         int field=palette(tab,row);
+        int paletteIndex=field==SKIN_SHADE?SKIN:field==TRIM||field==PANTS?DYE:field;
         int sy=y+39+row*21;
         g.text(font,tr(key),x+125,sy+1,-1);
-        g.text(font,tr(colors[field][value(field)]),x+125,sy+10,0xff8bf0d0);
+        g.text(font,tr(colors[paletteIndex][value(field)]),x+125,sy+10,0xff8bf0d0);
         for(int i=0;i<16;i++){
             int left=x+183+i%8*11,top=sy+1+i/8*10;
             if(value(field)==i)g.fill(left-1,top-1,left+10,top+8,-1);
-            g.fill(left,top,left+9,top+7,0xff000000|COLORS[field][i]);
+            g.fill(left,top,left+9,top+7,0xff000000|COLORS[paletteIndex][i]);
             if(i==0){
                 g.fill(left,top,left+5,top+4,0xffb4bcc7);
                 g.fill(left+5,top+4,left+9,top+7,0xffb4bcc7);
@@ -188,7 +209,8 @@ public final class LookScreen extends Screen {
             g.centeredText(font,tr("presetHint"),x+199,y+108,0xffced7de);
         }
         String hint=tab==1?"LB / RB   ·   "+tr("capeHint"):"LB / RB   ·   "+tr("tabs");
-        g.centeredText(font,error?tr("failed"):hint,width/2,y+155,error?0xffff8777:0xffced7de);
+        if(tab<2)g.centeredText(font,error?tr("failed"):"LB / RB",x+50,y+155,error?0xffff8777:0xffced7de);
+        else g.centeredText(font,error?tr("failed"):hint,width/2,y+155,error?0xffff8777:0xffced7de);
     }
     @Override public void onClose(){minecraft.gui.setScreen(parent);}
 }
