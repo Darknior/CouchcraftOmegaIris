@@ -17,6 +17,7 @@ abstract class NetworkTitleMixin extends Screen {
 	@Inject(method = "createNormalMenuOptions", at = @At("RETURN"))
 	private void couchcraft$network(int y, int spacing, CallbackInfoReturnable<Integer> cir) {
 		NetworkPlay.reset();
+		dev.couchcraft.gui.PartyScreen.reset();
 		Button solo = null, multi = null;
 		for (var child : children()) {
 			if (!(child instanceof Button b) || !(b.getMessage().getContents() instanceof TranslatableContents t)) continue;
@@ -26,8 +27,11 @@ abstract class NetworkTitleMixin extends Screen {
 		if (solo == null || multi == null) return;
 		Button play = solo, join = multi;
 		int x = play.getX();
-		play.setWidth(98);
-		play.setMessage(NetworkPlay.text("solo"));
+		play.setWidth(46);
+		play.setMessage(Component.translatable("couchcraft.party.solo"));
+		addRenderableWidget(Button.builder(Component.translatable("couchcraft.party.coop"), b ->
+			minecraft.gui.setScreen(new dev.couchcraft.gui.PartyScreen(this, () -> play.onPress(null))))
+			.bounds(x+49,play.getY(),49,20).build()).active=play.active;
 		Button host = addRenderableWidget(Button.builder(NetworkPlay.text("host"), b -> {
 			NetworkPlay.host();
 			play.onPress(null);

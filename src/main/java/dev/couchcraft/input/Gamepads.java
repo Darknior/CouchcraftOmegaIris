@@ -2,7 +2,6 @@ package dev.couchcraft.input;
 
 import com.mojang.logging.LogUtils;
 import java.nio.IntBuffer;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -24,6 +23,7 @@ public final class Gamepads {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final int REFRESH_INTERVAL_FRAMES = 30;
 	private static final Map<Integer, Gamepad> PADS = new LinkedHashMap<>();
+	private static List<Gamepad> snapshot = List.of();
 	private static boolean initAttempted;
 	private static boolean available;
 	private static int refreshCountdown;
@@ -95,10 +95,11 @@ public final class Gamepads {
 				}
 			}
 		}
+		snapshot = List.copyOf(PADS.values());
 	}
 
 	public static List<Gamepad> connected() {
-		return new ArrayList<>(PADS.values());
+		return snapshot;
 	}
 
 	/** 1-based position in connection order, so two identical controllers can be told apart ("2 · DualSense"). */

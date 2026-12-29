@@ -28,7 +28,7 @@ import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
 
 /**
- * A pixel-art controller with a line from each button to what it does, drawn over a player's view while they hold
+ * A controller diagram with a line from each button to what it does, drawn over a player's view while they hold
  * BACK. The labels differ between the world and menus, the button being held lights up, and the picture shrinks to fit
  * a split-screen view.
  * <p>
@@ -43,8 +43,8 @@ public final class ButtonMap {
 	private static final int PX = 2;
 	private static final int ROW = 11;
 	private static final int GAP = 14;
-	private static final int OUTLINE = 0xFFFFD43B;
-	private static final int HELD = 0xFFC084FC;
+	private static final int OUTLINE = 0xFFBDCEDD;
+	private static final int HELD = 0xFF70FFCD;
 	private static final float MIN_SCALE = 0.45F;
 
 	/** Where a label is shown. */
@@ -127,6 +127,7 @@ public final class ButtonMap {
 		describe(Context.WORLD, Input.R3, builtIn("sneak", "sneak"));
 		describe(Context.WORLD, Input.DPAD_UP, builtIn("perspective", "perspective"));
 		describe(Context.WORLD, Input.DPAD_DOWN, builtIn("swap", "swap hands"));
+		describe(Context.WORLD, Input.DPAD_LEFT, builtIn("wheel", "Hold: hotbar wheel"));
 		describe(Context.WORLD, Input.BACK, builtIn("players", "player list"));
 		describe(Context.WORLD, Input.START, builtIn("pause", "pause"));
 
@@ -146,7 +147,16 @@ public final class ButtonMap {
 	}
 
 	private static Supplier<String> builtIn(final String key, final String fallback) {
-		return () -> Component.translatableWithFallback("couchcraft.map." + key, fallback).getString();
+		String vanilla = switch (key) {
+			case "jump", "drop", "attack", "inventory", "sprint", "sneak", "use" -> key;
+			case "swap" -> "swapOffhand";
+			case "pick" -> "pickItem";
+			case "players" -> "playerlist";
+			case "perspective" -> "togglePerspective";
+			default -> null;
+		};
+		return () -> Component.translatableWithFallback("couchcraft.map." + key,
+			vanilla == null ? fallback : Component.translatableWithFallback("key." + vanilla, fallback).getString()).getString();
 	}
 
 	/** Sets the label of an input in a context. A later registration replaces an earlier one unless it returns null. */
@@ -226,51 +236,10 @@ public final class ButtonMap {
 		return result;
 	}
 
-	/** '.' is transparent; the other letters are looked up in {@link #color}. */
-	private static final String[] SPRITE = {
-		"............................................................",
-		"...........OOOOOOOOO....................OOOOOOOOO...........",
-		"...........OkkkkkkkO....................OkkkkkkkO...........",
-		"...........OkkkkkkkO....................OkkkkkkkO...........",
-		"..........OKKKKKKKKKO..................OKKKKKKKKKO..........",
-		"..........OKKKKKKKKKO..................OKKKKKKKKKO..........",
-		"..........OKKKKKKKKKO..................OKKKKKKKKKO..........",
-		"..........OKKKKKKKKKO..................OKKKKKKKKKO..........",
-		"...........OHHHHHHHHHOOOOOOOOOWOOOOOOOOHHHHHyHHHO...........",
-		".........OOHHHHHHDHHHHHHHHHHHWWWHHHHHHHHHHHyyyHHHOO.........",
-		"........OBBBBBDDDDDDDBBBBBBBWWWWWBBBBBBBBByyyyyBBBBO........",
-		".......OBBBBBDDDDSDDDDBBBBBBBWWWBBBBBBBBBBByyyBBBBBBO.......",
-		".......OBBBBBDDSSSSSDDBBBBBBBBWBBBBBBBBBxBBByBBBbBBBO.......",
-		"......OBBBBBBDDSSSSSDDBBBBBBBBBBBBBBBBBxxxBBBBBbbbBBBO......",
-		"......OBBBBBDDSSSSSSSDDBBBDDDBBBDDDBBBxxxxxBBBbbbbbBBO......",
-		"......OBBBBBBDDSSSSSDDBBBBBBBBBBBBBBBBBxxxBBBBBbbbBBBO......",
-		"......OBBBBBBDDSSSSSDDBBBBBBBBBBBBBBBBBBxBBBaBBBbBBBBO......",
-		"......OBBBBBBDDDDSDDDDBBBBBBBBBBBBBBBBBBBBBaaaBBBBBBBO......",
-		"......OBBBBBBBDDDDDDDBBBBBBBBBBBBBBBBBDBBBaaaaaBBBBBBO......",
-		"......OBBBBBBBBBBDBBBBBBBBBBBBBBBBBDDDDDDDBaaaBBBBBBBO......",
-		"......OBBBBBBBBBBBBBBSSSBBBBBBBBBBDDDDSDDDDBaBBBBBBBBO......",
-		"......OBBBBBBBBBBBBBBSSSBBBBBBBBBBDDSSSSSDDBBBBBBBBBBO......",
-		"......OBBBBBBBBBBBBSSDDDSSBBBBBBBBDDSSSSSDDBBBBBBBBBBO......",
-		".....OBBBBBBBBBBBBBSSDDDSSBBBBBBBDDSSSSSSSDDBBBBBBBBBBO.....",
-		".....OBBBBBBBBBBBBBSSDDDSSBBBBBBBBDDSSSSSDDBBBBBBBBBBBO.....",
-		"....OBBBBBBBBBBBBBBBBSSSGGGGGGGGGGDDSSSSSDDBBBBBBBBBBBBO....",
-		"....OBBBBBBBBBBBBGGGGSSSGGGGGGGGGGDDDDSDDDDGBBBBBBBBBBBO....",
-		"....OBBBBBBGGGGGGGGGGGOOOOOOOOOOOOODDDDDDDGGGGGGGGBBBBBO....",
-		"....OGGGGGGGGGGGGGGGGO................DOGGGGGGGGGGGGGGGO....",
-		"....OGGGGGGGGGGGGGGGGO.................OGGGGGGGGGGGGGGGO....",
-		"....OGGGGGGGGGGGGGGGGO.................OGGGGGGGGGGGGGGGO....",
-		"....OGGGGGGGGGGGGGGGGO.................OGGGGGGGGGGGGGGGO....",
-		".....OGGGGGGGGGGGGGGGO.................OGGGGGGGGGGGGGGO.....",
-		".....OGGGGGGGGGGGGGGGO.................OGGGGGGGGGGGGGGO.....",
-		"......OGGGGGGGGGGGGGGO.................OGGGGGGGGGGGGGO......",
-		"......OGGGGGGGGGGGGGGO.................OGGGGGGGGGGGGGO......",
-		".......OGGGGGGGGGGGGGO.................OGGGGGGGGGGGGO.......",
-		"........OOGGGGGGGGGGGO.................OGGGGGGGGGGOO........",
-		"..........OOGGGGGGGOO..................OOGGGGGGGOO..........",
-		"............OOOOOOO......................OOOOOOO............"
-	};
-	private static final int SPRITE_WIDTH = SPRITE[0].length();
-	private static final int SPRITE_HEIGHT = SPRITE.length;
+	private static final int SPRITE_WIDTH = 60;
+	private static final int SPRITE_HEIGHT = 40;
+	private static final net.minecraft.resources.Identifier PAD =
+		net.minecraft.resources.Identifier.fromNamespaceAndPath("couchcraft", "textures/gui/pad.png");
 	private static final int BODY_W = SPRITE_WIDTH * PX;
 	private static final int BODY_H = SPRITE_HEIGHT * PX;
 
@@ -288,7 +257,18 @@ public final class ButtonMap {
 		int leftWidth = 0;
 		int rightWidth = 0;
 		for (Map.Entry<Input, String> entry : labels.entrySet()) {
-			Row row = new Row(entry.getKey(), entry.getValue(), font.width(entry.getValue()));
+			Input key = entry.getKey();
+			String code = switch (key) {
+				case LEFT_STICK -> "LS";
+				case RIGHT_STICK -> "RS";
+				case DPAD_UP -> "↑";
+				case DPAD_DOWN -> "↓";
+				case DPAD_LEFT -> "←";
+				case DPAD_RIGHT -> "→";
+				default -> key.name();
+			};
+			String label = code + "  " + entry.getValue();
+			Row row = new Row(key, label, font.width(label));
 			if (row.input().x < SPRITE_WIDTH / 2) {
 				left.add(row);
 				leftWidth = Math.max(leftWidth, row.textWidth());
@@ -350,13 +330,21 @@ public final class ButtonMap {
 			int targetY = bodyY + input.y * PX + PX / 2;
 			int startX = left ? columnX + columnWidth + 2 : columnX - 2;
 			int lineColor = held ? HELD : ARGB.color(190, OUTLINE);
-			graphics.fill(Math.min(startX, targetX), lineY, Math.max(startX, targetX) + 1, lineY + 1, lineColor);
-			graphics.fill(targetX, Math.min(lineY, targetY), targetX + 1, Math.max(lineY, targetY) + 1, lineColor);
+			targetX += (left ? -1 : 1) * input.width * PX / 2;
+			int dy = targetY - lineY;
+			int steps = Math.max(1, Math.abs(dy));
+			for (int i = 0; i < steps; i++) {
+				int x = startX + (targetX - startX) * i / steps;
+				int end = startX + (targetX - startX) * (i+1) / steps;
+				int yy = lineY + dy*i/steps;
+				graphics.fill(Math.min(x,end), yy, Math.max(x,end)+1, yy+1, lineColor);
+			}
 			y += ROW;
 		}
 	}
 
 	private static void drawOutline(final GuiGraphicsExtractor graphics, final Input input, final int bodyX, final int bodyY, final boolean held) {
+		if (!held) return;
 		int x0 = bodyX + (input.x - input.width / 2) * PX - 1;
 		int y0 = bodyY + (input.y - input.height / 2) * PX - 1;
 		int x1 = bodyX + (input.x + input.width / 2 + 1) * PX + 1;
@@ -373,41 +361,7 @@ public final class ButtonMap {
 	}
 
 	private static void drawSprite(final GuiGraphicsExtractor graphics, final int bodyX, final int bodyY) {
-		for (int row = 0; row < SPRITE_HEIGHT; row++) {
-			String line = SPRITE[row];
-			int column = 0;
-			while (column < line.length()) {
-				char c = line.charAt(column);
-				int end = column;
-				while (end < line.length() && line.charAt(end) == c) {
-					end++;
-				}
-
-				if (c != '.') {
-					graphics.fill(bodyX + column * PX, bodyY + row * PX, bodyX + end * PX, bodyY + (row + 1) * PX, color(c));
-				}
-
-				column = end;
-			}
-		}
-	}
-
-	private static int color(final char c) {
-		return switch (c) {
-			case 'O' -> 0xFF3B414D;
-			case 'B' -> 0xFFD9DCE1;
-			case 'H' -> 0xFFF1F3F5;
-			case 'G' -> 0xFFB3B9C3;
-			case 'K' -> 0xFF8C93A0;
-			case 'k' -> 0xFF6B7280;
-			case 'D' -> 0xFF22262E;
-			case 'S' -> 0xFF4B5160;
-			case 'W' -> 0xFFFFFFFF;
-			case 'y' -> 0xFFFCC419;
-			case 'a' -> 0xFF40C057;
-			case 'x' -> 0xFF339AF0;
-			case 'b' -> 0xFFFA5252;
-			default -> 0;
-		};
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, PAD, bodyX, bodyY,
+			0f, 0f, BODY_W, BODY_H, BODY_W, BODY_H);
 	}
 }
