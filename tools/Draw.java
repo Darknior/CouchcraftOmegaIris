@@ -65,6 +65,28 @@ class Draw {
                 for(int[] pos:new int[][]{{0,16},{16,48}})rect(pos[0],pos[1]+10,16,5,leather);
             }
         }
+        // Keep a complete outfit underneath each removable second skin layer.
+        rect(32,8,32,2,hair);
+        rect(40,10,2,1,hair);
+        rect(46,10,2,1,hair);
+        rect(41,8,4,1,new Color(hair).brighter().getRGB());
+        for(int x=16;x<40;x++) for(int y=16;y<32;y++){
+            if(img.getRGB(x,y)!=(coat|0xff000000) && img.getRGB(x,y)!=(face|0xff000000)){
+                img.setRGB(x,y+16,img.getRGB(x,y));
+                rect(x,y,1,1,coat);
+            }
+        }
+        for(int x:new int[]{40,48}){
+            int y=x==40?32:48;
+            int cuff=style==1?7:11;
+            rect(x,y+cuff,16,2,dark(coat));
+            rect(x+4,y+cuff,1,1,0xefbc59);
+        }
+        for(int y:new int[]{32,48}){
+            rect(0,y+11,16,3,0x413331);
+            rect(0,y+11,16,1,dark(coat));
+            rect(5,y+12,2,1,0xc69458);
+        }
         ImageIO.write(img,"png",new File(root,"looks/p"+n+".png"));
     }
     public static void main(String[] args)throws Exception{

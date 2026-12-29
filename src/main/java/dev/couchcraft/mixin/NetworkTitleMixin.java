@@ -31,25 +31,27 @@ abstract class NetworkTitleMixin extends Screen {
 		String token = minecraft.getUser().getAccessToken();
 		boolean offline = token == null || token.length() < 12;
 		if (offline && realms != null) removeWidget(realms);
-		int w = Math.min(290,width-18);
+		int w = Math.min(width-18,Math.max(290,Math.max(
+            font.width(NetworkPlay.text("menu.host"))+16,
+            font.width(NetworkPlay.text("menu.join"))+(offline?16:110))));
 		x = (width-w)/2;
 		int row=play.getY();
 		if (!offline && realms!=null) { realms.setX(x+w-90);realms.setWidth(90);realms.setMessage(Component.literal("Realms")); }
         removeWidget(play);
-        addRenderableWidget(Button.builder(Component.literal("Jouer en solo local"),b ->
+        addRenderableWidget(Button.builder(NetworkPlay.text("menu.local"),b ->
             minecraft.gui.setScreen(new dev.couchcraft.gui.PartyScreen(this,()->play.onPress(null)).solo()))
             .bounds(x,row,(w-4)/2,20).build()).active=play.active;
 		removeWidget(join);
-		addRenderableWidget(Button.builder(Component.literal("Jouer en solo en ligne"), b -> {
+		addRenderableWidget(Button.builder(NetworkPlay.text("menu.online"), b -> {
 			NetworkPlay.browse(this, false);
 			join.onPress(null);
 		}).bounds(x+(w+4)/2,row,(w-4)/2,20).build()).active=join.active;
-		addRenderableWidget(Button.builder(Component.literal("Héberger une partie Coop + LAN"), b ->
+		addRenderableWidget(Button.builder(NetworkPlay.text("menu.host"), b ->
 			minecraft.gui.setScreen(new dev.couchcraft.gui.PartyScreen(this, () -> {
 				NetworkPlay.host();
 				play.onPress(null);
 			}))).bounds(x,row+24,w,20).build()).active=play.active;
-		addRenderableWidget(Button.builder(Component.literal("Rejoindre une partie LAN"), b -> {
+		addRenderableWidget(Button.builder(NetworkPlay.text("menu.join"), b -> {
 			NetworkPlay.browse(this, true);
 			join.onPress(null);
 		}).bounds(x,row+48,offline?w:w-94,20).build()).active=join.active;

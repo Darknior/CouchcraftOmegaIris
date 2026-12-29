@@ -4,7 +4,10 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"PatrixAtlasMixin",
+        "StaticMipMixin",
 		"LocalLookMixin",
+		"AvatarOptionsMixin",
+		"SkinModels",
         "TabAccess$Inventory",
         "TabAccess$Book",
         "TabAccess$Progress",

@@ -77,7 +77,7 @@ public final class CouchHud {
             for(var entry:Couch.contexts()){
                 var info=minecraft.getConnection()==null||entry.player()==null?null:minecraft.getConnection().getPlayerInfo(entry.player().getUUID());
                 graphics.fill(left,1,left+cell-1,18,0xed121923);
-                var skin=info==null?dev.couchcraft.profile.Looks.skin(entry.profileId,dev.couchcraft.profile.Looks.index(entry.profileId)):info.getSkin();
+                var skin=info==null?dev.couchcraft.profile.Looks.skin(entry.localId(),dev.couchcraft.profile.Looks.index(entry.localId())):info.getSkin();
                 net.minecraft.client.gui.components.PlayerFaceExtractor.extractRenderState(graphics,skin,left+2,3,12);
                 String name=minecraft.font.plainSubstrByWidth(entry.name,Math.max(1,cell-34));
                 graphics.text(minecraft.font,name,left+16,5,-1,false);
