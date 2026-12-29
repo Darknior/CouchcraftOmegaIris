@@ -42,6 +42,9 @@ public final class PlayerContext {
 	/** The saved guest profile this player is using; null for the host and for a guest still choosing. */
 	public @Nullable Profile profile;
 
+    /** LAN aliases identify the connection, local preferences follow the selected profile. */
+    public UUID localId() { return profile==null?profileId:profile.id(); }
+
 	public final GameRenderer gameRenderer;
 	public final LevelRenderer levelRenderer;
 	public final LevelExtractor levelExtractor;

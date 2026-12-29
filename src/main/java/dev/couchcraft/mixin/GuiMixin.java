@@ -40,7 +40,7 @@ public abstract class GuiMixin {
 			for (PlayerContext context : Couch.contexts()) {
 				if (context.gui == (Object)this) {
 					try (Couch.Scope ignored = Couch.enter(context)) {
-						original.call(NetworkPlay.route(screen));
+						original.call(couchcraft$route(screen));
 					}
 
 					return;
@@ -48,6 +48,17 @@ public abstract class GuiMixin {
 			}
 		}
 
-		original.call(NetworkPlay.route(screen));
+		original.call(couchcraft$route(screen));
 	}
+
+    private Screen couchcraft$route(Screen screen) {
+        if(screen instanceof net.minecraft.client.gui.screens.options.SkinCustomizationScreen) {
+            var gui=(Gui)(Object)this;
+            var owner=Couch.current();
+            if(owner==null || owner.player()==null)
+                return new dev.couchcraft.gui.AvatarProfiles(gui.screen());
+            return new dev.couchcraft.gui.LookScreen(gui.screen(),owner.localId());
+        }
+        return NetworkPlay.route(screen);
+    }
 }

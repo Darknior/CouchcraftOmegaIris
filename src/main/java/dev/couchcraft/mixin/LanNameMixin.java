@@ -22,7 +22,8 @@ abstract class LanNameMixin {
 	@WrapOperation(method = "run", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;send(Lnet/minecraft/network/protocol/Packet;)V"))
 	private void couchcraft$localName(Connection connection, Packet<?> packet, Operation<Void> send) {
 		if (packet instanceof ServerboundHelloPacket hello && LanProfiles.local(Minecraft.getInstance(), val$server, connection.getRemoteAddress())) {
-			String name = LanProfiles.primary(hello.name());
+			var leader = dev.couchcraft.gui.PartyScreen.leader(val$server);
+            String name = leader==null ? LanProfiles.primary(hello.name()) : LanProfiles.guest(leader.name(),leader.id());
 			packet = new ServerboundHelloPacket(name, UUIDUtil.createOfflinePlayerUUID(name));
 		}
 		send.call(connection, packet);

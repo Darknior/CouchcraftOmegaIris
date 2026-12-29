@@ -134,7 +134,8 @@ public final class Profiles {
 		profile.lastPlayed = System.currentTimeMillis();
 		PROFILES.add(profile);
 		save();
-		LOGGER.info("[Couchcraft] Created profile {}", name);
+		if (Looks.get(id,"look","").isEmpty()) Looks.set(id,"look",Integer.toString(Wardrobe.starter()));
+        LOGGER.info("[Couchcraft] Created profile {}", name);
 		return profile;
 	}
 

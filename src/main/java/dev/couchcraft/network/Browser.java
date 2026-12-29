@@ -71,7 +71,9 @@ final class Browser extends Screen {
 	}
 
 	@Override protected void init() {
-		if (language == null) language = Catalog.language(System.getenv().getOrDefault(
+		// Returning from cancellation or a failed connection releases the staged controllers.
+        if (lan) dev.couchcraft.gui.PartyScreen.reset();
+        if (language == null) language = Catalog.language(System.getenv().getOrDefault(
 			"BATO_ES_LANGUAGE", minecraft.getLanguageManager().getSelected()));
 		if (pinger == null) load();
 		layout();
@@ -299,8 +301,20 @@ final class Browser extends Screen {
 
 	private void connect(ServerData s) {
 		if (!minecraft.allowsMultiplayer() || !ServerAddress.isValidAddress(s.ip)) return;
-		if (!lan) {
-			var ping = s;
+		if (lan) {
+            ServerData target = s;
+            var party = new dev.couchcraft.gui.PartyScreen(this, () -> {
+                if (!minecraft.allowsMultiplayer()) {
+                    minecraft.gui.setScreen(this);
+                    return;
+                }
+                ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(target.ip), target, false, null);
+            }).network(target);
+            minecraft.gui.setScreen(party);
+            return;
+        }
+        else {
+            var ping = s;
 			if (packs == Packs.ASK) {
 				// Vanilla only saves prompt decisions for entries already in servers.dat.
 				var known = favorites.get(s.ip);
