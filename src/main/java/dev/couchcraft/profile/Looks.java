@@ -41,17 +41,20 @@ public final class Looks {
             return false;
         }
     }
+    private static int visibleLayers(int mask){
+        return mask|PlayerModelPart.HAT.getMask()|PlayerModelPart.JACKET.getMask();
+    }
     public static int defaults() {
         int result=0;
         for(var part:PlayerModelPart.values())
             if(Minecraft.getInstance().options.isModelPartEnabled(part)) result|=part.getMask();
-        return result;
+        return visibleLayers(result);
     }
     public static int mask(UUID id,int fallback) {
         try {
             int value=Integer.parseInt(get(id,"layers",String.valueOf(fallback)));
-            return value>=0 && value<=127?value:fallback;
-        } catch(NumberFormatException e){return fallback;}
+            return visibleLayers(value>=0 && value<=127?value:fallback);
+        } catch(NumberFormatException e){return visibleLayers(fallback);}
     }
     public static HumanoidArm hand(UUID id,HumanoidArm fallback) {
         try {return HumanoidArm.valueOf(get(id,"hand",fallback.name()));}

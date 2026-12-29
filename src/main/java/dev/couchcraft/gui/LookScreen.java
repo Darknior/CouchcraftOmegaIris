@@ -32,9 +32,11 @@ public final class LookScreen extends Screen {
     private final Screen parent;
     private final String name;
     private long n,code;
-    private int mask,tab,skinSlot,outfitSlot;
+    private int mask,tab,skinSlot;
+    private final int[] outfitSlots=new int[3];
     private static final int[] SKIN_FIELDS={SKIN,SKIN_SHADE};
-    private static final int[] OUTFIT_FIELDS={DYE,TRIM,PANTS,PANTS_TRIM};
+    private static final int[][] OUTFIT_FIELDS={{DYE,TRIM},{PANTS,PANTS_TRIM},{SHOES,SOLES}};
+    private static final String[] GARMENTS={"jacket","pants","shoes"};
     private final Wardrobe.Variants variants=new Wardrobe.Variants();
     private HumanoidArm hand;
     private boolean error,back;
@@ -72,22 +74,26 @@ public final class LookScreen extends Screen {
         button(">",277,39+row*21,19,next);
     }
     private void choice(int row,int key){row(row,()->change(key,-1),()->change(key,1));}
-    private String slotLabel(){
-        String part=tab==0?(skinSlot==0?"skin":"shadow"):switch(outfitSlot){
-            case 0 -> "jacket";
-            case 1 -> "trim";
-            case 2 -> "pants";
-            default -> "pantsTrim";
-        };
-        return tr(part)+(tab==0?"  "+(skinSlot+1)+"/2":"  "+(outfitSlot+1)+"/"+OUTFIT_FIELDS.length)+"  >";
+    private String skinLabel(){
+        return tr(skinSlot==0?"skin":"shadow")+"  "+(skinSlot+1)+"/2  >";
     }
-    private void colorRow(){
-        row(1,()->change(palette(tab,1),-1),()->change(palette(tab,1),1));
-        addRenderableWidget(Button.builder(Component.literal(slotLabel()),b->{
-            if(tab==0)skinSlot=(skinSlot+1)%SKIN_FIELDS.length;
-            else outfitSlot=(outfitSlot+1)%OUTFIT_FIELDS.length;
-            b.setMessage(Component.literal(slotLabel()));
-        }).bounds(x+103,y+145,193,18).build());
+    private void colorRow(int row){
+        row(row,()->change(palette(tab,row),-1),()->change(palette(tab,row),1));
+        if(tab==0){
+            addRenderableWidget(Button.builder(Component.literal(skinLabel()),b->{
+                skinSlot=1-skinSlot;
+                b.setMessage(Component.literal(skinLabel()));
+            }).bounds(x+103,y+145,193,18).build());
+            return;
+        }
+        int i=row-1;
+        addRenderableWidget(Button.builder(garmentLabel(i),b->{
+            outfitSlots[i]=1-outfitSlots[i];
+            b.setMessage(garmentLabel(i));
+        }).bounds(x+124,y+39+row*21,81,18).build());
+    }
+    private Component garmentLabel(int i){
+        return Component.literal(tr(GARMENTS[i])+" "+(outfitSlots[i]+1)+"/2");
     }
     private void toggle(int row,PlayerModelPart part){
         Runnable flip=()->mask^=part.getMask();
@@ -109,15 +115,16 @@ public final class LookScreen extends Screen {
             b.active=i!=tab;
         }
         if(tab==0){
-            choice(0,CUT);colorRow();choice(2,HAIR);choice(3,EYES);
+            choice(0,CUT);colorRow(1);choice(2,HAIR);choice(3,EYES);
             button(tr("random"),103,124,193,()->{
                 update(variants.next(code));
                 mask|=HAT.getMask()|JACKET.getMask()|LEFT_SLEEVE.getMask()|RIGHT_SLEEVE.getMask()
                     |LEFT_PANTS_LEG.getMask()|RIGHT_PANTS_LEG.getMask();
             });
         }else if(tab==1){
-            choice(0,OUTFIT);colorRow();
-            toggle(2,HAT);toggle(3,JACKET);toggle(4,CAPE);
+            choice(0,OUTFIT);
+            for(int i=1;i<=3;i++)colorRow(i);
+            toggle(4,CAPE);
         }else if(tab==2){
             toggle(0,LEFT_SLEEVE);toggle(1,RIGHT_SLEEVE);
             toggle(2,LEFT_PANTS_LEG);toggle(3,RIGHT_PANTS_LEG);
@@ -150,14 +157,16 @@ public final class LookScreen extends Screen {
     private int palette(int page,int row){
         if(row==1 && page==0)return SKIN_FIELDS[skinSlot];
         if(page==0 && row>=2 && row<=3)return row-1;
-        return page==1 && row==1?OUTFIT_FIELDS[outfitSlot]:-1;
+        return page==1 && row>=1 && row<=3?OUTFIT_FIELDS[row-1][outfitSlots[row-1]]:-1;
     }
+    private int paletteX(){return x+(tab==1?208:182);}
+    private int cell(){return tab==1?8:11;}
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean twice){
-        double u=event.x()-x-182,v=event.y()-y-39;
-        if(event.isLeftMouse() && u>=0 && u<88 && v>=0 && v<84 && v%21<19){
+        double u=event.x()-paletteX(),v=event.y()-y-39;
+        if(event.isLeftMouse() && u>=0 && u<8*cell() && v>=0 && v<84 && v%21<19){
             int field=palette(tab,(int)v/21);
             if(field>=0){
-                update(Wardrobe.set(code,field,(int)u/11+(v%21>=9.5?8:0)));
+                update(Wardrobe.set(code,field,(int)u/cell()+(v%21>=9.5?8:0)));
                 return true;
             }
         }
@@ -167,15 +176,18 @@ public final class LookScreen extends Screen {
         int field=palette(tab,row);
         int paletteIndex=paletteFor(field);
         int sy=y+39+row*21;
-        g.text(font,tr(key),x+125,sy+1,-1);
-        g.text(font,tr(colors[paletteIndex][value(field)]),x+125,sy+10,0xff8bf0d0);
+        if(tab==0){
+            g.text(font,tr(key),x+125,sy+1,-1);
+            g.text(font,tr(colors[paletteIndex][value(field)]),x+125,sy+10,0xff8bf0d0);
+        }
+        int w=cell()-2;
         for(int i=0;i<16;i++){
-            int left=x+183+i%8*11,top=sy+1+i/8*10;
-            if(value(field)==i)g.fill(left-1,top-1,left+10,top+8,-1);
-            g.fill(left,top,left+9,top+7,0xff000000|COLORS[paletteIndex][i]);
+            int left=paletteX()+1+i%8*cell(),top=sy+1+i/8*10;
+            if(value(field)==i)g.fill(left-1,top-1,left+w+1,top+8,-1);
+            g.fill(left,top,left+w,top+7,0xff000000|COLORS[paletteIndex][i]);
             if(i==0){
-                g.fill(left,top,left+5,top+4,0xffb4bcc7);
-                g.fill(left+5,top+4,left+9,top+7,0xffb4bcc7);
+                g.fill(left,top,left+w/2,top+4,0xffb4bcc7);
+                g.fill(left+w/2,top+4,left+w,top+7,0xffb4bcc7);
             }
         }
     }
@@ -197,8 +209,9 @@ public final class LookScreen extends Screen {
         }else if(tab==1){
             int outfit=value(OUTFIT);
             label(g,0,tr("outfit"),outfit<9?NAMES[outfit]:outfits[outfit-9]);
-            swatches(g,1,"shade");
-            layer(g,2,HAT);layer(g,3,JACKET);layer(g,4,CAPE);
+            for(int i=1;i<=3;i++)swatches(g,i,GARMENTS[i-1]);
+            layer(g,4,CAPE);
+            g.centeredText(font,"1 "+tr("shade")+"   ·   2 "+tr("trim"),x+199,y+151,0xff8bf0d0);
         }else if(tab==2){
             layer(g,0,LEFT_SLEEVE);layer(g,1,RIGHT_SLEEVE);
             layer(g,2,LEFT_PANTS_LEG);layer(g,3,RIGHT_PANTS_LEG);

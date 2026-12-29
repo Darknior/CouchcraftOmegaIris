@@ -135,6 +135,7 @@ public final class AvatarTexture extends TextureProvider2d {
             int face=color(SKIN,skin),locks=color(HAIR,hair);
             var fromHead=strands(head,cut);
             var fromSuit=strands(body,suit);
+            int shoe=body.getPixel(5,30),sole=body.getPixel(5,31);
             var out=new NativeImage(64,64,true);
             for(int y=0;y<64;y++)for(int x=0;x<64;x++){
                 int u=y>=16 && suit>=9?armU(x,y):x;
@@ -154,6 +155,10 @@ public final class AvatarTexture extends TextureProvider2d {
                     else if(y==12 && (x==9||x==14)){ /* Preserve the whites. */ }
                     else if(hair(p,hair,skin))p=tint(p,hair,locks);
                     else if(distance(p,skin)<110)p=skinTint(p,skin,face);
+                }else if(footwear(suit,u,y)>=0){
+                    int field=footwear(suit,u,y);
+                    int base=field==SHOES?shoe:sole;
+                    p=tint(p,base,color(field,base));
                 }else if(distance(p,bodySkin)<65 && !hair(p,bodyHair,bodySkin)){
                     p=skinTint(p,bodySkin,face);
                 }else p=cloth(p,u,y,suit,shirt,trousers);

@@ -21,13 +21,26 @@ public final class WardrobeTest {
                 || (int)multi!=red)throw new AssertionError("Independent colours");
             long decorated=set(multi,PANTS_TRIM,14);
             if(!valid(decorated)||get(decorated,PANTS_TRIM)!=14||set(decorated,PANTS_TRIM,0)!=multi
-                ||paletteFor(PANTS_TRIM)!=DYE||valid(1L<<48|decorated))
+                ||paletteFor(PANTS_TRIM)!=DYE||valid(1L<<56|decorated))
                 throw new AssertionError("Independent trouser details");
-            for(int key=0;key<=PANTS_TRIM;key++){
+            long shoes=set(set(decorated,SHOES,13),SOLES,15);
+            if(!valid(shoes)||get(shoes,SHOES)!=13||get(shoes,SOLES)!=15
+                ||set(set(shoes,SHOES,0),SOLES,0)!=decorated)throw new AssertionError("Footwear");
+            for(int key=0;key<=SOLES;key++){
                 if(key==7)continue;
                 long next=cycle(red,key,-1);
                 if(!valid(next)||cycle(next,key,1)!=red)throw new AssertionError(key);
             }
+        }
+        for(int suit=0;suit<13;suit++){
+            for(int[] uv:new int[][]{{0,16},{0,32},{0,48},{16,48}}){
+                int x=uv[0],y=uv[1];
+                if(footwear(suit,x+5,y+14)!=SHOES || footwear(suit,x+5,y+15)!=SOLES
+                    || footwear(suit,x+9,y+1)!=SOLES || footwear(suit,x+5,y+6)!=-1)
+                    throw new AssertionError("Leg UV "+suit);
+            }
+            if(footwear(suit,20,30)!=-1 || footwear(suit,45,62)!=-1)
+                throw new AssertionError("Body or sleeve");
         }
         var rng=new java.util.Random(23);
         var starts=new HashSet<Integer>();
