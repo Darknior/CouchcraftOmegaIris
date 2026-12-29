@@ -123,10 +123,14 @@ public final class PartyScreen extends Screen {
                 ()->dev.couchcraft.profile.Looks.preview(id(seat),dev.couchcraft.profile.Looks.index(id(seat))),
                 ()->dev.couchcraft.profile.Looks.mask(id(seat),dev.couchcraft.profile.Looks.defaults()));
         }
-        addRenderableWidget(Button.builder(Component.translatable("gui.back"),b->onClose()).bounds(x-149,y,65,20).build());
-        addRenderableWidget(Button.builder(text("add"),b->edit(0,Couch.primary().pad,true)).bounds(x-81,y,65,20).build());
-        addRenderableWidget(Button.builder(text("avatar"),b->edit(0,Couch.primary().pad,false)).bounds(x-13,y,59,20).build());
-        addRenderableWidget(Button.builder(text(target==null?"worlds":"connect"),b->{
+        addRenderableWidget(Button.builder(Component.translatable("gui.back"),b->onClose()).bounds(x-149,y,59,20).build());
+        addRenderableWidget(Button.builder(Component.literal("X · ").append(text("add")),b->edit(0,Couch.primary().pad,true)).bounds(x-87,y,65,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Y · ").append(text("avatar")),b->edit(0,Couch.primary().pad,false)).bounds(x-19,y,65,20).build());
+        addRenderableWidget(Button.builder(target==null?Component.literal("START · ").append(text("worlds")):text("connect"),
+            b->proceed()).bounds(x+49,y,100,20).build());
+    }
+
+    private void proceed(){
             pending=target==null?null:new NetworkParty(target,host);
             dev.couchcraft.profile.TravelInventory.host=target==null?host:null;
             if(host!=null){
@@ -134,7 +138,7 @@ public final class PartyScreen extends Screen {
                 c.profile=host;c.name=host.name();c.profileId=host.id();
             }
             queued.clear();queued.addAll(seats);play.run();
-        }).bounds(x+49,y,100,20).build());
+
     }
 
     @Override public void onClose(){reset();minecraft.gui.setScreen(parent);}
@@ -143,6 +147,12 @@ public final class PartyScreen extends Screen {
     }
     public void poll(){
         seats.removeIf(s->!s.pad.isConnected()||s.pad.owner()!=null);
+        var primary=Couch.primary().pad;
+        if(target==null && primary!=null && primary.isConnected() && primary.pressed(Gamepad.START)){
+            primary.consumeAll();
+            proceed();
+            return;
+        }
         for(Gamepad pad:Gamepads.connected()){
             int i=0;
             if(pad!=Couch.primary().pad){

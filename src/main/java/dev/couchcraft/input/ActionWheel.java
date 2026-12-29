@@ -60,11 +60,30 @@ public final class ActionWheel {
         if(x*x+y*y<.16f)return -1;
         return Math.floorMod((int)Math.round(Math.atan2(x,-y)*count/(2*Math.PI)),count);
     }
-    public void cancel(){owner=null;choice=-1;edited=false;}
+    // Only the stick that closed this wheel is reserved, never a guest's pad.
+    private Gamepad returning;
+    private long closedAt;
+    static boolean waitingForCenter(long elapsed,float x,float y,float deadzone){
+        return elapsed<1_000_000_000L && (Math.abs(x)>deadzone || Math.abs(y)>deadzone);
+    }
+    boolean holdsStick(Gamepad pad,long now){
+        if(returning==null)return false;
+        if(returning!=pad || !waitingForCenter(now-closedAt,pad.rightX(),pad.rightY(),
+                dev.couchcraft.CouchConfig.get().stickDeadzone))returning=null;
+        return returning!=null;
+    }
+    public void cancel(){
+        if(owner!=null){
+            returning=owner;
+            closedAt=net.minecraft.util.Util.getNanos();
+            holdsStick(owner,closedAt);
+        }
+        owner=null;choice=-1;edited=false;
+    }
     boolean update(Gamepad pad,Minecraft mc,PlayerContext c){
         if(pad!=owner)cancel();
         if(pad.pressed(Gamepad.DPAD_LEFT)){
-            owner=pad;page=0;
+            returning=null;owner=pad;page=0;
             if(!c.localId().equals(profile)){
                 profile=c.localId();
                 var defaults=Action.values();

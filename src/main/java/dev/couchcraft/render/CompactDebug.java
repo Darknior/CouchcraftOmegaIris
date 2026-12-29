@@ -1,5 +1,6 @@
 package dev.couchcraft.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,9 +13,17 @@ import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 public final class CompactDebug {
 	private static boolean visible;
 	private static long nextSample;
-	private static String timing = "", device = "";
+	private static String timing = "", device = "", backend = "";
 
 	private CompactDebug() {}
+
+	static int backendColor(String name) {
+		return switch (name) {
+			case "OpenGL" -> 0xFF61B7FF;
+			case "Vulkan" -> 0xFFFF6464;
+			default -> 0xFFFFFFFF;
+		};
+	}
 
 	public static boolean toggle(DebugScreenEntryList entries, boolean enabled) {
 		visible = enabled && !entries.isOverlayVisible() && !visible;
@@ -47,12 +56,15 @@ public final class CompactDebug {
 		if (nextSample == 0 || now - nextSample >= 0) {
 			nextSample = now + 500_000_000L;
 			int fps = client.getFps();
-			timing = String.format(Locale.ROOT, "%d FPS  |  %.1f ms", fps, 1000.0 / Math.max(1, fps));
+			timing = String.format(Locale.ROOT, "%d FPS  |  %.1f ms  |  ", fps, 1000.0 / Math.max(1, fps));
+			backend = RenderSystem.getDevice().getDeviceInfo().backendName();
 			device = hardware(client);
 		}
-		int width = Math.max(client.font.width(timing), client.font.width(device));
+		int offset = client.font.width(timing);
+		int width = Math.max(offset + client.font.width(backend), client.font.width(device));
 		graphics.fill(3, 3, 11 + width, device.isEmpty() ? 17 : 28, 0xC0101520);
 		graphics.text(client.font, timing, 7, 6, 0xFFA5F2D4, false);
+		graphics.text(client.font, backend, 7 + offset, 6, backendColor(backend), false);
 		if (!device.isEmpty()) graphics.text(client.font, device, 7, 17, 0xFFFFFFFF, false);
 		return true;
 	}

@@ -192,7 +192,7 @@ public final class PadController {
 			return;
 		}
 
-		this.look(player, pad, dt);
+		if (!wheel.holdsStick(pad, lastFrameNanos)) this.look(player, pad, dt);
 	}
 
 	private void look(final LocalPlayer player, final Gamepad pad, final float dt) {
@@ -300,7 +300,7 @@ public final class PadController {
 		this.mirrorButton(minecraft, pad, handle, Gamepad.X, MOUSE_LEFT, SHIFT_MODIFIER);
 		this.mirrorButton(minecraft, pad, handle, Gamepad.Y, MOUSE_RIGHT, 0);
 
-		float scroll = PadMath.curve(pad.rightY(), config.stickDeadzone);
+		float scroll = wheel.holdsStick(pad, lastFrameNanos) ? 0.0F : PadMath.curve(pad.rightY(), config.stickDeadzone);
 		this.scrollAccumulator += -scroll * dt * 14.0;
 		while (Math.abs(this.scrollAccumulator) >= 1.0) {
 			double step = Math.signum(this.scrollAccumulator);
