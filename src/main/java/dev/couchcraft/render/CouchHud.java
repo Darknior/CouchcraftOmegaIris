@@ -71,10 +71,18 @@ public final class CouchHud {
 
 		context.controller.wheel.draw(graphics, minecraft, context.color());
 		if (context.pad != null && minecraft.level != null && CouchConfig.get().showButtonMap && context.pad.held(Gamepad.BACK)) {
+			 int left = graphics.guiWidth()/2 - Couch.contexts().size()*20;
+			 for (var entry : Couch.contexts()) {
+				var info = minecraft.getConnection() == null || entry.player()==null ? null : minecraft.getConnection().getPlayerInfo(entry.player().getUUID());
+				graphics.fill(left,1,left+39,12,0xe0121923);
+				graphics.fill(left,1,left+2,12,entry.color());
+				graphics.text(minecraft.font, "P"+(entry.slot+1)+" "+(info==null?"–":info.getLatency()+"ms"),left+4,2,-1,false);
+				left+=40;
+			 }
 			ButtonMap.draw(graphics, minecraft.font, minecraft.gui.screen() != null, context.pad);
 		}
 
-		if (context.pad != null && minecraft.gui.screen() != null && context.controller.hasCursor()) {
+		if (minecraft.gui.screen() != null && context.controller.hasCursor() && (context.pad!=null || dev.couchcraft.gui.PartyScreen.editing(minecraft.gui.screen()))) {
 			int x = (int)context.controller.cursorGuiX(minecraft.getWindow());
 			int y = (int)context.controller.cursorGuiY(minecraft.getWindow());
 			drawCursor(graphics, x, y, context.color());

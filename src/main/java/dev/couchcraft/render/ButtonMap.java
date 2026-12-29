@@ -40,12 +40,12 @@ import org.slf4j.Logger;
  */
 public final class ButtonMap {
 	private static final Logger LOGGER = LogUtils.getLogger();
-	private static final int PX = 2;
-	private static final int ROW = 11;
+	private static final int PX = 5;
+	private static final int ROW = 22;
 	private static final int GAP = 14;
 	private static final int OUTLINE = 0xFFBDCEDD;
 	private static final int HELD = 0xFF70FFCD;
-	private static final float MIN_SCALE = 0.45F;
+	private static final float MIN_SCALE = 0.14F;
 
 	/** Where a label is shown. */
 	public enum Context {
@@ -128,7 +128,7 @@ public final class ButtonMap {
 		describe(Context.WORLD, Input.DPAD_UP, builtIn("perspective", "perspective"));
 		describe(Context.WORLD, Input.DPAD_DOWN, builtIn("swap", "swap hands"));
 		describe(Context.WORLD, Input.DPAD_LEFT, builtIn("wheel", "Hold: hotbar wheel"));
-		describe(Context.WORLD, Input.BACK, builtIn("players", "player list"));
+		describe(Context.WORLD, Input.BACK, builtIn("map", "Controls"));
 		describe(Context.WORLD, Input.START, builtIn("pause", "pause"));
 
 		describe(Context.MENU, Input.LEFT_STICK, builtIn("cursor", "move cursor"));
@@ -279,7 +279,7 @@ public final class ButtonMap {
 		}
 
 		// Top to bottom, so the lines to the buttons do not cross.
-		Comparator<Row> byHeight = Comparator.comparingInt((Row row) -> row.input().y).thenComparingInt(row -> row.input().x);
+		Comparator<Row> byHeight = Comparator.comparingInt((Row row) -> row.input()==Input.BACK || row.input()==Input.START ? 40 : row.input().y).thenComparingInt(row -> row.input().x);
 		left.sort(byHeight);
 		right.sort(byHeight);
 
@@ -287,7 +287,7 @@ public final class ButtonMap {
 		int width = leftWidth + GAP + BODY_W + GAP + rightWidth;
 		int viewWidth = graphics.guiWidth();
 		int viewHeight = graphics.guiHeight();
-		float scale = Math.min(1.0F, Math.min((viewWidth - 8) / (float)(width + 12), (viewHeight - 8) / (float)(height + 12)));
+		float scale = Math.min(3.0F, Math.min((viewWidth - 8) / (float)(width + 12), (viewHeight - 22) / (float)(height + 12)));
 		if (scale < MIN_SCALE) {
 			return false;
 		}
@@ -297,7 +297,7 @@ public final class ButtonMap {
 		graphics.pose().scale(scale);
 		int x0 = -width / 2;
 		int y0 = -height / 2;
-		graphics.fill(x0 - 6, y0 - 6, x0 + width + 6, y0 + height + 6, ARGB.color(200, 0x000000));
+		graphics.fill(x0 - 6, y0 - 6, x0 + width + 6, y0 + height + 6, ARGB.color(228, 0x09111d));
 
 		int bodyX = x0 + leftWidth + GAP;
 		int bodyY = y0 + (height - BODY_H) / 2;
@@ -331,6 +331,12 @@ public final class ButtonMap {
 			int startX = left ? columnX + columnWidth + 2 : columnX - 2;
 			int lineColor = held ? HELD : ARGB.color(190, OUTLINE);
 			targetX += (left ? -1 : 1) * input.width * PX / 2;
+			if (input == Input.START || input == Input.BACK) {
+				targetX = bodyX + (input == Input.START ? 32 : 28) * PX;
+				int elbow = bodyY + 28 * PX;
+				graphics.fill(targetX, targetY + 4, targetX+1, elbow+1, lineColor);
+				targetY = elbow;
+			}
 			int dy = targetY - lineY;
 			int steps = Math.max(1, Math.abs(dy));
 			for (int i = 0; i < steps; i++) {

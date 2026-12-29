@@ -91,6 +91,7 @@ public final class Couch {
 		DevHarness.frame(minecraft);
 		dev.couchcraft.dev.BenchHarness.frame(minecraft);
 		Gamepads.poll();
+		dev.couchcraft.render.OceanSupport.check(minecraft);
 		dev.couchcraft.gui.PartyScreen.joinReady(minecraft);
 		if (minecraft.gui.screen() instanceof dev.couchcraft.gui.PartyScreen party) party.poll();
 		handleControllerJoins(minecraft);
@@ -115,7 +116,7 @@ public final class Couch {
 				minecraft.getFramerateLimitTracker().onInputReceived();
 			}
 
-			if (minecraft.gui.screen() instanceof dev.couchcraft.gui.PartyScreen
+			if (minecraft.gui.screen() instanceof dev.couchcraft.gui.PartyScreen || dev.couchcraft.gui.PartyScreen.editing(minecraft.gui.screen())
                     || dev.couchcraft.gui.PartyScreen.reserved(pad)) continue;
 			if (pad.owner() != null) {
 				continue;
