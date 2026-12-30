@@ -7,7 +7,7 @@
 <p align="center"><strong>A fork of <a href="https://github.com/Vasissualiyp/CouchcraftOmega">Couchcraft Omega</a> with Iris shaders for Minecraft Java. One game, one window, up to four players.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.1/couchcraft-omega-0.2.0_lab.29.jar">
+  <a href="https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.2/couchcraft-omega-0.2.0_lab.31.jar">
     <img src="https://img.shields.io/badge/Download-Mod_jar-FFC400?style=for-the-badge&logo=github&logoColor=white&labelColor=111111" alt="Download the mod" />
   </a>
   <img src="https://img.shields.io/badge/Minecraft-26.4.1-16A05A?style=for-the-badge&labelColor=111111" alt="Minecraft 26.4.1" />
@@ -27,12 +27,14 @@
 
 ## Updates
 
-**[Couchcraft lab.29](https://github.com/Darknior/CouchcraftOmegaIris/tree/coop-264-lab29) · Minecraft Java 26.4.1 · Fabric Loader 0.20.1**
+**[Couchcraft lab.31](https://github.com/Darknior/CouchcraftOmegaIris/tree/coop-264-lab31) · Minecraft Java 26.4.1 · Fabric Loader 0.20.1**
 
-On Batocera, open **Ports → Bato Minecraft → Updates → Check now**. [Bato Minecraft 0.6.1](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.1) installs the matching module. For a manual installation, [download the matching files](#download).
+On Batocera, open **Ports → Bato Minecraft → Updates → Check now**. [Bato Minecraft 0.6.2](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.2) installs the matching module. For a manual installation, [download the matching files](#download).
 
 | Build | Changes |
 | --- | --- |
+| [lab.31](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.2) | [Avatar colours](#avatar-colours) follow the selected style. Existing profiles keep their colours. |
+| lab.30 | [Enclosed views](https://github.com/Darknior/CouchcraftOmegaIris/blob/coop-264-lab31/addons/enclosed-views/README.md) skip sunlight shadow rendering per player in sealed rooms with supported Derivative shaders. |
 | [lab.29](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.1) | Compact F3 shows the renderer in use. OpenGL is blue and Vulkan is red. |
 | lab.28 | Releasing the wheel gives the right stick up to one second to centre before the camera moves. |
 | lab.25–27 | Player one can press START to choose a world. Each garment has two colour slots. |
@@ -102,11 +104,11 @@ Choose **Host LAN** to share a world under its existing name or **Join LAN** to 
 
 | Minecraft 26.4.1 | Matching download |
 | --- | --- |
-| Couchcraft Omega | [0.2.0+lab.29 JAR](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.1/couchcraft-omega-0.2.0_lab.29.jar) |
+| Couchcraft Omega | [0.2.0+lab.31 JAR](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.2/couchcraft-omega-0.2.0_lab.31.jar) |
 | Iris | [1.12.5 lab.3](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.0/iris-1.12.5_mc26.4.1.lab.3.jar) |
 | Sodium | [0.9.4 lab.1](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.0/sodium-fabric-0.9.4_mc26.4.lab.1.jar) |
 
-[Current source](https://github.com/Darknior/CouchcraftOmegaIris/tree/coop-264-lab29) · [Integration and build instructions](https://github.com/Darknior/Bato-Minecraft/blob/v0.6.1/tools/iris/README.md)
+[Current source](https://github.com/Darknior/CouchcraftOmegaIris/tree/coop-264-lab31) · [Integration and build instructions](https://github.com/Darknior/Bato-Minecraft/blob/v0.6.2/tools/iris/README.md)
 
 ### Minecraft 26.3 archive
 
@@ -126,16 +128,17 @@ Lab 0.4.4 pairs [Couchcraft Omega 0.2.0+lab.8](https://github.com/Darknior/Couch
 
 ### Avatar colours
 
-In **Outfit**, select the garment button to switch between **1/2** and **2/2**. The second slot changes jacket details, trouser decorations or shoe soles. **Portrait** has a separate skin shadow colour. Hat and jacket layers stay visible. The cape setting affects cosmetics only.
+In **Outfit** or **Portrait**, press the selected item to cycle through its colour slots. Skin, hair, jackets and trousers have 2–4 slots and shoes have 2–3. The count follows the selected style. Bald characters have no hair controls. Hat and jacket layers stay visible. The cape setting affects cosmetics only.
 
 ![Avatar presets from the 26.4.1 test cycle](docs/lab29/avatars.jpg)
 
-*These in-game captures predate the final button labels and separate garment rows. The table above describes lab.29.*
+*These in-game captures predate the final button labels and separate garment rows. The table above describes lab.31.*
 
 ## Project history
 
 | Release | Highlights |
 | --- | --- |
+| [Bato 0.6.2 · lab.31](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.2) | [Per-style avatar colours and enclosed views](#updates) |
 | [Bato 0.6.1 · lab.29](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.1) | [Avatar colours, stick release and renderer display](#updates) |
 | [Bato 0.6.0 · lab.24](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.0) | 26.4.1, local profiles and four-player setup |
 | [Lab 0.4.4](https://github.com/Darknior/CouchcraftOmegaIris/releases/tag/lab-v0.4.4) | Native terrain and water fallback |
