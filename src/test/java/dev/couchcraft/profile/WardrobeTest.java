@@ -42,6 +42,26 @@ public final class WardrobeTest {
             if(footwear(suit,20,30)!=-1 || footwear(suit,45,62)!=-1)
                 throw new AssertionError("Body or sleeve");
         }
+        for(int cut=0;cut<14;cut++)for(int suit=0;suit<13;suit++){
+            long code=set(set(preset(0,false),CUT,cut),OUTFIT,suit), extra=0;
+            var keys=new HashSet<Integer>();
+            for(int group=0;group<5;group++){
+                int count=Details.count(code,group);
+                if(group==1 && cut==13 ? count!=0 : count<2 || count>4)
+                    throw new AssertionError("Invalid channel count");
+                for(int slot=0;slot<count;slot++){
+                    int key=Details.key(group,slot);
+                    if(!keys.add(key) || Details.palette(key)!=(group<2?group:DYE))
+                        throw new AssertionError("Channel overlap");
+                    if(key>=Details.SKIN3)extra=Details.setExtra(extra,key,15);
+                    else code=set(code,key,15);
+                }
+            }
+            long saved=Long.parseLong(Long.toString(extra));
+            for(int key:keys)if(Details.value(code,saved,key)!=15)
+                throw new AssertionError("Lost channel "+key);
+            if(!valid(code))throw new AssertionError("Invalid base after channel selection");
+        }
         var rng=new java.util.Random(23);
         var starts=new HashSet<Integer>();
         for(int i=0;i<500;i++){

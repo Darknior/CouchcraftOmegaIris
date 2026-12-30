@@ -1,4 +1,4 @@
-package lab.walk;
+package dev.couchcraft.render;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;

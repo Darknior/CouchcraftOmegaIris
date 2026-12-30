@@ -1,4 +1,4 @@
-package lab.walk;
+package dev.couchcraft.render;
 class ProbeTest {
     static final SkyProbe.Cell AIR=SkyProbe.Cell.OPEN, WALL=SkyProbe.Cell.WALL;
     static final SkyProbe p = new SkyProbe();

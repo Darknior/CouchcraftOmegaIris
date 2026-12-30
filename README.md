@@ -1,4 +1,6 @@
-> **Minecraft Java 26.4.1 · lab.29** — [Controller changes, avatar colours and FPS panel](docs/lab29/README.md) · [Bato Minecraft 0.6.1](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.1)
+> **Minecraft Java 26.4.1 · lab.31** — [Controller changes, avatar colours and FPS panel](docs/lab29/README.md) · [Bato Minecraft 0.6.2](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.2)
+
+In lab.31 the avatar editor cycles through the available colours for each style, up to four for skin, hair, jackets and trousers and three for shoes. Existing avatars remain compatible. See [enclosed views](addons/enclosed-views/README.md) for per-player shader optimisation.
 
 <p align="center">
   <img src="docs/assets/iris/logo.png" width="112" alt="CouchcraftOmegaIris" />
@@ -85,7 +87,7 @@ Choose **Host LAN** to share a world under its existing name or **Join LAN** to 
 
 ## Download
 
-For 26.4.1 use [Couchcraft lab.29](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.1/couchcraft-omega-0.2.0_lab.29.jar) with the Iris lab.3 and Sodium lab.1 builds in the [0.6.0 archive](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.0).
+For 26.4.1 use [Couchcraft lab.31](https://github.com/Darknior/Bato-Minecraft/releases/download/v0.6.2/couchcraft-omega-0.2.0_lab.31.jar) with the Iris lab.3 and Sodium lab.1 builds in the [0.6.0 archive](https://github.com/Darknior/Bato-Minecraft/releases/tag/v0.6.0).
 
 ### Earlier 26.3 builds
 
@@ -246,7 +248,7 @@ Each arrow shows the same scene with the optimization off → on.
 
 ## Enclosed views
 
-The optional [Enclosed Views 0.1.0 add-on](addons/enclosed-views/README.md) checks each camera separately. Once a view is enclosed, it filters atmospheric effects and skips the solar shadow pass. Players outdoors keep their own shadows. The open pool triggered no skipped passes.
+[Enclosed views](addons/enclosed-views/README.md) are built into lab.30 for Derivative and Derivative Pro. Each camera keeps its own lighting decision. The figures below come from the earlier standalone experiment with Complementary.
 
 ![OpenGL and Vulkan results for enclosed spaces, tunnel transitions, water and mixed views](docs/uncapped/indoor.png)
 

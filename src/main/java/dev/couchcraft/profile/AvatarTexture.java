@@ -18,10 +18,11 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 /** Compose only requested combinations. The game owns the source skins and reloads providers. */
 public final class AvatarTexture extends TextureProvider2d {
-    private static final LinkedHashMap<Long,PlayerSkin> CACHE=new LinkedHashMap<>(64,.75f,true);
-    private final long code;
+    private record Key(long code,long extra){}
+    private static final LinkedHashMap<Key,PlayerSkin> CACHE=new LinkedHashMap<>(64,.75f,true);
+    private final long code,extra;
     private final boolean slim;
-    private AvatarTexture(long code){this.code=code;slim=get(code,BUILD)==1;}
+    private AvatarTexture(long code,long extra){this.code=code;this.extra=extra;slim=get(code,BUILD)==1;}
 
     public static long editable(UUID id,long n){
         if(valid(n))return n;
@@ -33,15 +34,16 @@ public final class AvatarTexture extends TextureProvider2d {
         return preset(6,false);
     }
 
-    static PlayerSkin resolve(long code){
-        var cached=CACHE.get(code);
+    static PlayerSkin resolve(long code,long extra){
+        var key=new Key(code,extra);
+        var cached=CACHE.get(key);
         if(cached!=null)return cached;
-        var texture=new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath("couchcraft","avatar/"+code));
+        var texture=new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath("couchcraft","avatar/"+code+"/"+extra));
         var manager=Minecraft.getInstance().getTextureManager();
-        var provider=new AvatarTexture(code);
+        var provider=new AvatarTexture(code,extra);
         manager.registerProvider(texture.texturePath(),provider);
         var skin=PlayerSkin.insecure(texture,null,null,provider.slim?PlayerModelType.SLIM:PlayerModelType.WIDE);
-        CACHE.put(code,skin);
+        CACHE.put(key,skin);
         if(CACHE.size()>64)manager.release(CACHE.pollFirstEntry().getValue().body().texturePath());
         return skin;
     }
@@ -72,8 +74,13 @@ public final class AvatarTexture extends TextureProvider2d {
         return result;
     }
     private int color(int key,int fallback){
-        int v=get(code,key);
-        return v==0?fallback:COLORS[paletteFor(key)][v];
+        int v=Details.value(code,extra,key);
+        return v==0?fallback:COLORS[Details.palette(key)][v];
+    }
+    private boolean chosen(int key){return key>=0 && Details.value(code,extra,key)!=0;}
+    private int lockTint(int pixel,int cut,int hair,int locks){
+        int key=Details.hair(cut,pixel&0xffffff);
+        return chosen(key)?tint(pixel,pixel,color(key,pixel)):tint(pixel,hair,locks);
     }
     private int skinTint(int p,int base,int face){
         if(get(code,SKIN_SHADE)!=0 && light(p)<light(base)-6)
@@ -102,7 +109,7 @@ public final class AvatarTexture extends TextureProvider2d {
             if(suit<9 || distance(p,base)<145)
                 return tint(p,suit<9?0x808080:base,color(TRIM,base));
         }
-        return main?tint(p,shirt,color(DYE,shirt)):p;
+        return !leg && main?tint(p,shirt,color(DYE,shirt)):p;
     }
     private static boolean hair(int p,int reference,int skin){
         return distance(p,reference)<105 && distance(p,reference)<distance(p,skin);
@@ -133,6 +140,7 @@ public final class AvatarTexture extends TextureProvider2d {
             int bodySkin=body.getPixel(11,suit==7?13:11),bodyHair=body.getPixel(9,8);
             int trousers=body.getPixel(5,23);
             int face=color(SKIN,skin),locks=color(HAIR,hair);
+            int skinCount=Details.count(code,0);
             var fromHead=strands(head,cut);
             var fromSuit=strands(body,suit);
             int shoe=body.getPixel(5,30),sole=body.getPixel(5,31);
@@ -144,24 +152,37 @@ public final class AvatarTexture extends TextureProvider2d {
                 if(x>=16 && x<40 && y>=32 && y<48){
                     int strand=head.getPixel(x,y);
                     if(fromHead.contains(strand)){
-                        out.setPixel(x,y,tint(strand,hair,locks));
+                        out.setPixel(x,y,lockTint(strand,cut,hair,locks));
                         continue;
                     }
                     if(fromSuit.contains(p))continue;
                 }
                 if((p>>>24)==0)continue;
+                int rgb=p&0xffffff;
+                int skinKey=Details.skin(y<16?cut:suit,rgb);
+                if((skinKey==Details.SKIN4 && skinCount<4)||(skinKey==Details.SKIN3 && skinCount<3))
+                    skinKey=SKIN_SHADE;
                 if(y<16){
                     if(y==12 && (x==10||x==13))p=color(EYES,p)|0xff000000;
                     else if(y==12 && (x==9||x==14)){ /* Preserve the whites. */ }
-                    else if(hair(p,hair,skin))p=tint(p,hair,locks);
+                    else if(chosen(skinKey))p=tint(p,p,color(skinKey,p));
+                    else if(hair(p,hair,skin)||Details.hair(cut,rgb)>=0)p=lockTint(p,cut,hair,locks);
                     else if(distance(p,skin)<110)p=skinTint(p,skin,face);
-                }else if(footwear(suit,u,y)>=0){
-                    int field=footwear(suit,u,y);
-                    int base=field==SHOES?shoe:sole;
-                    p=tint(p,base,color(field,base));
-                }else if(distance(p,bodySkin)<65 && !hair(p,bodyHair,bodySkin)){
-                    p=skinTint(p,bodySkin,face);
-                }else p=cloth(p,u,y,suit,shirt,trousers);
+                }else{
+                    boolean leg=u<16 || (y>=48 && u<32);
+                    int boot=footwear(suit,u,y);
+                    // The belt overlay occupies the same rows as the boot underneath.
+                    if(suit>=9 && leg && (rgb==0x413331 || rgb==0xc69458))boot=-1;
+                    int detail=Details.garment(suit,rgb,leg,boot>=0);
+                    if(chosen(detail))p=tint(p,p,color(detail,p));
+                    else if(chosen(skinKey))p=tint(p,p,color(skinKey,p));
+                    else if(boot>=0 && rgb!=(bodySkin&0xffffff) && skinKey<0){
+                        int base=boot==SHOES?shoe:sole;
+                        p=tint(p,base,color(boot,base));
+                    }else if(skinKey>=0 || (distance(p,bodySkin)<65 && !hair(p,bodyHair,bodySkin))){
+                        p=skinTint(p,bodySkin,face);
+                    }else p=cloth(p,u,y,suit,shirt,trousers);
+                }
                 out.setPixel(x,y,p);
             }
             if(cut>=10)style(out,cut,face|0xff000000,locks|0xff000000);
@@ -169,7 +190,7 @@ public final class AvatarTexture extends TextureProvider2d {
         }
     }
 
-    private static void style(NativeImage img,int cut,int face,int locks){
+    private void style(NativeImage img,int cut,int face,int locks){
         if(cut==13){
             for(int y=0;y<16;y++)for(int x=0;x<64;x++){
                 if(x>=32)img.setPixel(x,y,0);
@@ -180,9 +201,10 @@ public final class AvatarTexture extends TextureProvider2d {
         for(int i=0;i<8;i++){
             int length=cut==10?7-Math.abs(3-i)/2:cut==11?7-i:1+i;
             for(int j=0;j<length;j++){
-                int c=tint(locks,0x333333,(i+j/4)%3==0?0x202020:0x393939);
+                int c=(i+j/4)%3==0 ? color(Details.HAIR2,tint(locks,0x333333,0x202020))|0xff000000
+                        : tint(locks,0x333333,0x393939);
                 img.setPixel(32+i,36+j,c);
-                if(cut==10 || (cut==11?i<2:i>5))img.setPixel(27-i,36+j,c);
+                if(cut==10 ? i!=3 && i!=4 : cut==11 ? i<2 : i>5)img.setPixel(27-i,36+j,c);
             }
             for(int y=9;y<16;y++){
                 if(cut!=12)img.setPixel(i+32,y,locks);

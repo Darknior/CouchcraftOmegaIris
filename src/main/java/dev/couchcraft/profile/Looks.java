@@ -65,14 +65,22 @@ public final class Looks {
         catch (NumberFormatException e) { return -1; }
     }
     private static java.util.function.Supplier<PlayerSkin> account;
+    public static long accents(UUID id) {
+        try { return Long.parseLong(get(id,"accents","0")) & 0xffffffffffL; }
+        catch(NumberFormatException e){return 0;}
+    }
     public static PlayerSkin preview(UUID id,long n) {
+        return preview(id,n,accents(id));
+    }
+    public static PlayerSkin preview(UUID id,long n,long extra) {
+        if(Wardrobe.valid(n))return AvatarTexture.resolve(n,extra);
         var mc=Minecraft.getInstance();
         if(n>=0 || !id.equals(mc.getUser().getProfileId())) return skin(id,n);
         if(account==null) account=mc.getSkinManager().createLookup(mc.getGameProfile(),false);
         return account.get();
     }
     public static PlayerSkin skin(UUID id,long n) {
-        if(Wardrobe.valid(n))return AvatarTexture.resolve(n);
+        if(Wardrobe.valid(n))return AvatarTexture.resolve(n,accents(id));
         if (n<0 || n>=skins.length) return DefaultPlayerSkin.get(id);
         if (skins[(int)n]==null) skins[(int)n]=PlayerSkin.insecure(new ClientAsset.ResourceTexture(
             Identifier.fromNamespaceAndPath("couchcraft","looks/p"+n)),null,null,PlayerModelType.WIDE);

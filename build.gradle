@@ -40,7 +40,18 @@ loom {
 	}
 }
 
+// Compile against the same Iris API as the launcher. No embedded Iris classes.
+repositories {
+    ivy {
+        url = uri("https://github.com/Darknior/Bato-Minecraft/releases/download/")
+        patternLayout { artifact "[revision]/[artifact].[ext]" }
+        metadataSources { artifact() }
+        content { includeGroup "dev.couchcraft.iris" }
+    }
+}
+
 dependencies {
+    compileOnly "dev.couchcraft.iris:iris-1.12.5_mc26.4.1.lab.3:v0.6.0@jar"
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 }

@@ -1,4 +1,4 @@
-package lab.walk;
+package dev.couchcraft.render;
 import java.util.Arrays;
 
 final class SkyProbe {
